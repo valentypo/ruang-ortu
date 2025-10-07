@@ -3,11 +3,13 @@ import type { CredentialResponse } from "@react-oauth/google";
 import { useNavigate } from "react-router-dom";
 import api from "../../api/api.ts";
 import axios from "axios";
+import { useAuth } from "../context/AuthContext.tsx";
 
 const backendURL = import.meta.env.VITE_BACKEND_URL;
 
 export default function SignupPage() {
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const handleGoogleSuccess = async (
     credentialResponse: CredentialResponse
@@ -22,10 +24,10 @@ export default function SignupPage() {
       );
       localStorage.setItem("accessToken", data.accessToken);
 
-      alert(`${data.message}`);
-      console.log("User:", data.user);
+      await login(data.accessToken);
+      alert(data.message);
 
-      navigate("/dashboard");
+      navigate("/dashboard", { replace: true });
     } catch (error) {
       if (axios.isAxiosError(error) && error.response) {
         alert(error.response.data.message);
@@ -48,6 +50,16 @@ export default function SignupPage() {
         onSuccess={handleGoogleSuccess}
         onError={handleGoogleError}
       />
+
+      <p className="text-sm text-gray-600 mt-4">
+        Already have an account?
+        <span
+          onClick={() => navigate("/login")}
+          className="text-blue-600 hover:underline cursor-pointer ml-1"
+        >
+          Log in here!
+        </span>
+      </p>
     </div>
   );
 }

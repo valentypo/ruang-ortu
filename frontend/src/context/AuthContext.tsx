@@ -34,44 +34,42 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   );
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchUser = async () => {
-      if (!token) {
-        setLoading(false);
-        return;
-      }
-
-      try {
-        const res = await api.get(`${backendURL}/api/auth/profile`, {
-          headers: { Authorization: `Bearer ${token}` },
-          withCredentials: true,
-        });
-        setUser(res.data.user);
-      } catch (err) {
-        console.error("Invalid or expired token:", err);
-        logout();
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchUser();
-  }, [token]);
-
-  const login = async (token: string) => {
-    localStorage.setItem("accessToken", token);
-    setToken(token);
-
-    const res = await api.get(`${backendURL}/api/auth/profile`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    setUser(res.data.user);
+  const fetchUser = async (authToken: string) => {
+    try {
+      const res = await api.get(`${backendURL}/api/auth/profile`, {
+        headers: { Authorization: `Bearer ${authToken}` },
+        withCredentials: true,
+      });
+      setUser(res.data.user);
+    } catch (err) {
+      console.error("Invalid or expired token:", err);
+      logout(false);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const logout = () => {
-    localStorage.removeItem("accessToken");
+  useEffect(() => {
+    if (token) {
+      fetchUser(token);
+    } else {
+      setLoading(false);
+    }
+  }, [token]);
+
+  const login = async (newToken: string) => {
+    localStorage.setItem("accessToken", newToken);
+    setToken(newToken);
+    setLoading(true);
+
+    await fetchUser(newToken);
+  };
+
+  const logout = (shouldClearToken: boolean = true) => {
+    if (shouldClearToken) localStorage.removeItem("accessToken");
     setUser(null);
     setToken(null);
+    setLoading(false);
   };
 
   return (

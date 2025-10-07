@@ -3,11 +3,13 @@ import type { CredentialResponse } from "@react-oauth/google";
 import { useNavigate } from "react-router-dom";
 import api from "../../api/api.ts";
 import axios from "axios";
+import { useAuth } from "../context/AuthContext.tsx";
 
 const backendURL = import.meta.env.VITE_BACKEND_URL;
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const handleGoogleAuth = async (credentialResponse: CredentialResponse) => {
     if (!credentialResponse.credential) return;
@@ -21,10 +23,11 @@ export default function LoginPage() {
 
       localStorage.setItem("accessToken", data.accessToken);
 
+      await login(data.accessToken);
       alert(data.message);
       console.log("User:", data.user);
 
-      navigate("/dashboard");
+      navigate("/dashboard", { replace: true });
     } catch (error) {
       if (axios.isAxiosError(error) && error.response) {
         alert(error.response.data.message);
