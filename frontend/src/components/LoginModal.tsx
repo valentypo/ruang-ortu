@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 
 interface LoginModalProps {
   isOpen: boolean;
-  onClose: () => void;
+  onClose: (shouldGoBack?: boolean) => void;
 }
 
 const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
@@ -13,7 +13,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
   if (!isOpen) return null;
 
   const handleLoginClick = () => {
-    onClose();
+    onClose(false);
     navigate("/login");
   };
 
@@ -22,7 +22,9 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
       <div className="bg-white rounded-2xl shadow-xl w-[90%] max-w-sm p-6 relative">
         <button
           className="absolute top-3 right-3 text-gray-400 hover:text-gray-600"
-          onClick={onClose}
+          onClick={() => {
+            onClose(true);
+          }}
         >
           <X size={20} />
         </button>

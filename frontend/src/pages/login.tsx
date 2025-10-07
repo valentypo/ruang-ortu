@@ -45,6 +45,16 @@ export default function LoginPage() {
       <h1 className="text-2xl font-bold mb-4">Sign in with Google</h1>
 
       <GoogleLogin onSuccess={handleGoogleAuth} onError={handleGoogleError} />
+
+      <p className="text-sm text-gray-600 mt-4">
+        Got no account?
+        <span
+          onClick={() => navigate("/signup")}
+          className="text-blue-600 hover:underline cursor-pointer ml-1"
+        >
+          Sign up here!
+        </span>
+      </p>
     </div>
   );
 }

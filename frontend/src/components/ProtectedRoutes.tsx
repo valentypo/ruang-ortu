@@ -15,12 +15,14 @@ const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
   useEffect(() => {
     if (!loading && !user) {
       setShowLoginModal(true);
+    } else {
+      setShowLoginModal(false);
     }
   }, [user, loading]);
 
-  const handleCloseModal = () => {
+  const handleCloseModal = (shouldGoBack?: boolean) => {
     setShowLoginModal(false);
-    navigate(-1);
+    if (shouldGoBack) navigate(-1);
   };
 
   if (loading) {

@@ -1,5 +1,5 @@
 import Header from "./components/header";
-import { Routes, Route, BrowserRouter } from "react-router-dom";
+import { Routes, Route } from "react-router-dom";
 import Home from "./pages/home";
 import VideoPage from "./pages/video";
 import ArtikelPage from "./pages/artikel";
