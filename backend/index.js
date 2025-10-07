@@ -1,12 +1,26 @@
 import express from "express";
 import dotenv from "dotenv";
 import mongoose from "mongoose";
+import cookieParser from "cookie-parser";
+import AuthRoutes from "./routes/auth.js";
+import cors from "cors";
 
 const app = express();
 const port = 3000;
 dotenv.config();
 
 app.use(express.json());
+app.use(cookieParser());
+
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+    credentials: true,
+  })
+);
+
+//routes
+app.use("/api/auth", AuthRoutes);
 
 const startServer = async () => {
   try {
