@@ -1,1 +1,26 @@
 @import "tailwindcss";
+
+@theme inline {
+  --brand: #93c5fd;
+  --brand-contrast: #ffffff;
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --foreground: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --radius: 0.75rem;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply font-sans bg-[--bg] text-[--foreground] antialiased;
+  }
+}
