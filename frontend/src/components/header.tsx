@@ -1,31 +1,57 @@
-import { useEffect, useState } from "react"
-import { Menu, X } from "lucide-react"
-import { NavLink } from "react-router-dom"
-import { motion, AnimatePresence } from "framer-motion"
+import { useEffect, useState } from "react";
+import { Menu, X, Home, Play, BookText, MessageSquare, BarChart2, User } from "lucide-react";
+import { NavLink } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
+import { useAuth } from "../context/AuthContext";
 
 type NavItem = {
-  label: string
-  to: string
-}
+  label: string;
+  to: string;
+  icon: React.ReactNode;
+};
 
 const navItems: NavItem[] = [
-  { label: "Beranda", to: "/" },
-  { label: "Video", to: "/video" },
-  { label: "Artikel", to: "/artikel" },
-  { label: "Forum", to: "/forum" },
-  { label: "Jurnal", to: "/jurnal" },
-]
+  { label: "Beranda", to: "/", icon: <Home size={16} /> },
+  { label: "Video", to: "/video", icon: <Play size={16} /> },
+  { label: "Artikel", to: "/artikel", icon: <BookText size={16} /> },
+  { label: "Forum", to: "/forum", icon: <MessageSquare size={16} /> },
+  { label: "Jurnal", to: "/jurnal", icon: <BarChart2 size={16} /> },
+];
 
 export default function Header() {
-  const [open, setOpen] = useState(false)
-  const [elevated, setElevated] = useState(false)
+  const [open, setOpen] = useState(false);
+  const [elevated, setElevated] = useState(false);
+  const { user } = useAuth(); // Use the auth context instead of local state
 
   useEffect(() => {
-    const onScroll = () => setElevated(window.scrollY > 2)
-    onScroll()
-    window.addEventListener("scroll", onScroll)
-    return () => window.removeEventListener("scroll", onScroll)
-  }, [])
+    const onScroll = () => setElevated(window.scrollY > 2);
+    onScroll();
+    window.addEventListener("scroll", onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const AuthSection = () => {
+    if (user) {
+      return (
+        <NavLink
+          to="/dashboard"
+          className="flex items-center gap-2 text-sm font-medium text-(--muted) hover:text-(--foreground) transition-colors border border-(--border) px-3 py-1.5 rounded-full"
+        >
+          <User size={16} />
+          <span>{user.username}</span>
+        </NavLink>
+      );
+    }
+
+    return (
+      <NavLink
+        to="/signin"
+        className="text-sm font-medium text-(--muted) hover:text-(--foreground) transition-colors border border-(--border) px-3 py-1.5 rounded-full"
+      >
+        Masuk
+      </NavLink>
+    );
+  };
 
   return (
     <header
@@ -34,17 +60,17 @@ export default function Header() {
         elevated ? "shadow-sm" : "",
       ].join(" ")}
     >
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-        {/* Brand */}
-        <NavLink to="/" className="flex items-center gap-2" aria-label="RuangOrtu" onClick={() => setOpen(false)}>
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4">
+        {/* Left: Brand */}
+        <NavLink to="/" className="flex items-center gap-2" onClick={() => setOpen(false)} aria-label="RuangOrtu">
           <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-(--brand) text-(--brand-contrast) text-sm font-bold">
             R
           </span>
           <span className="text-sm font-semibold text-(--foreground) sm:text-base">RuangOrtu</span>
         </NavLink>
 
-        {/* Desktop nav */}
-        <nav className="hidden md:block">
+        {/* Center: Nav */}
+        <nav className="hidden md:flex items-center gap-6 absolute left-1/2 -translate-x-1/2">
           <ul className="flex items-center gap-2">
             {navItems.map((item) => (
               <li key={item.label} className="relative">
@@ -52,13 +78,16 @@ export default function Header() {
                   to={item.to}
                   className={({ isActive }) =>
                     [
-                      "group relative rounded-full px-3 py-1 text-sm transition-colors",
-                      isActive ? "bg-(--brand) text-(--brand-contrast)" : "text-(--muted) hover:text-(--foreground)",
+                      "group relative rounded-full px-3 py-1.5 text-sm flex items-center gap-1 transition-colors",
+                      isActive
+                        ? "bg-(--brand) text-(--brand-contrast)"
+                        : "text-(--muted) hover:text-(--foreground)",
                     ].join(" ")
                   }
                 >
                   {({ isActive }) => (
                     <>
+                      {item.icon}
                       {item.label}
                       {!isActive && (
                         <span className="pointer-events-none absolute inset-x-2 -bottom-px h-px scale-x-0 bg-(--border) transition-transform group-hover:scale-x-100" />
@@ -78,7 +107,12 @@ export default function Header() {
           </ul>
         </nav>
 
-        {/* Mobile toggle */}
+        {/* Right: Auth */}
+        <div className="hidden md:flex items-center gap-2">
+          <AuthSection />
+        </div>
+
+        {/* Mobile menu toggle */}
         <button
           type="button"
           aria-label="Toggle navigation"
@@ -91,7 +125,7 @@ export default function Header() {
         </button>
       </div>
 
-      {/* Mobile panel */}
+      {/* Mobile Panel */}
       <AnimatePresence>
         {open && (
           <motion.div
@@ -110,19 +144,41 @@ export default function Header() {
                     onClick={() => setOpen(false)}
                     className={({ isActive }) =>
                       [
-                        "block rounded-lg px-3 py-2 text-sm transition-colors",
+                        "flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors",
                         isActive ? "bg-(--brand) text-(--brand-contrast)" : "text-(--foreground)/80 hover:bg-(--bg)",
                       ].join(" ")
                     }
                   >
+                    {item.icon}
                     {item.label}
                   </NavLink>
                 </li>
               ))}
+              <hr className="border-(--border)" />
+              <li className="flex justify-between px-1">
+                {user ? (
+                  <NavLink
+                    to="/dashboard"
+                    onClick={() => setOpen(false)}
+                    className="flex items-center gap-2 text-sm font-medium text-(--foreground) hover:text-(--brand) transition"
+                  >
+                    <User size={16} />
+                    <span>{user.username}</span>
+                  </NavLink>
+                ) : (
+                  <NavLink
+                    to="/signin"
+                    onClick={() => setOpen(false)}
+                    className="text-sm font-medium text-(--foreground) hover:text-(--brand) transition"
+                  >
+                    Masuk
+                  </NavLink>
+                )}
+              </li>
             </ul>
           </motion.div>
         )}
       </AnimatePresence>
     </header>
-  )
+  );
 }
