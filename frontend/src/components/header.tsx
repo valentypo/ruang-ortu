@@ -1,5 +1,14 @@
 import { useEffect, useState } from "react";
-import { Menu, X, Home, Play, BookText, MessageSquare, BarChart2, User } from "lucide-react";
+import {
+  Menu,
+  X,
+  Home,
+  Play,
+  BookText,
+  MessageSquare,
+  BarChart2,
+  User,
+} from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "../context/AuthContext";
@@ -45,7 +54,7 @@ export default function Header() {
 
     return (
       <NavLink
-        to="/signin"
+        to="/login"
         className="text-sm font-medium text-(--muted) hover:text-(--foreground) transition-colors border border-(--border) px-3 py-1.5 rounded-full"
       >
         Masuk
@@ -62,11 +71,18 @@ export default function Header() {
     >
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4">
         {/* Left: Brand */}
-        <NavLink to="/" className="flex items-center gap-2" onClick={() => setOpen(false)} aria-label="RuangOrtu">
+        <NavLink
+          to="/"
+          className="flex items-center gap-2"
+          onClick={() => setOpen(false)}
+          aria-label="RuangOrtu"
+        >
           <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-(--brand) text-(--brand-contrast) text-sm font-bold">
             R
           </span>
-          <span className="text-sm font-semibold text-(--foreground) sm:text-base">RuangOrtu</span>
+          <span className="text-sm font-semibold text-(--foreground) sm:text-base">
+            RuangOrtu
+          </span>
         </NavLink>
 
         {/* Center: Nav */}
@@ -96,7 +112,11 @@ export default function Header() {
                         <motion.span
                           layoutId="nav-pill"
                           className="absolute inset-0 -z-10 rounded-full bg-(--brand)"
-                          transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                          transition={{
+                            type: "spring",
+                            stiffness: 400,
+                            damping: 30,
+                          }}
                         />
                       ) : null}
                     </>
@@ -145,7 +165,9 @@ export default function Header() {
                     className={({ isActive }) =>
                       [
                         "flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors",
-                        isActive ? "bg-(--brand) text-(--brand-contrast)" : "text-(--foreground)/80 hover:bg-(--bg)",
+                        isActive
+                          ? "bg-(--brand) text-(--brand-contrast)"
+                          : "text-(--foreground)/80 hover:bg-(--bg)",
                       ].join(" ")
                     }
                   >

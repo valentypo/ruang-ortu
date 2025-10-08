@@ -19,7 +19,7 @@ const generateTokens = (user) => {
   return { accessToken, refreshToken };
 };
 
-export const googleSignup = async (req, res) => {
+export const googleAuth = async (req, res) => {
   try {
     const { token } = req.body;
 
@@ -29,66 +29,19 @@ export const googleSignup = async (req, res) => {
 
     const { email, name, picture, sub } = googleResponse.data;
 
-    let existingUser = await User.findOne({ email });
-    if (existingUser) {
-      return res
-        .status(400)
-        .json({ message: "User already exists, please login" });
+    let user = await User.findOne({ email });
+
+    if (!user) {
+      user = await User.create({
+        googleId: sub,
+        email,
+        username: name,
+        picture,
+      });
     }
-
-    const newUser = await User.create({
-      googleId: sub,
-      email,
-      username: name,
-      picture,
-    });
-
-    await newUser.save();
-
-    const { accessToken, refreshToken } = generateTokens(newUser);
-
-    await RefreshToken.create({
-      userId: newUser._id,
-      token: refreshToken,
-      expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-    });
-
-    res.cookie("refreshToken", refreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-    });
-
-    return res.status(201).json({
-      message: "Signup successful",
-      accessToken,
-      user: newUser,
-    });
-  } catch (error) {
-    console.error("Google signup error:", error);
-    res.status(500).json({ message: "Signup failed" });
-  }
-};
-
-export const googleLogin = async (req, res) => {
-  try {
-    const { token } = req.body;
-
-    const googleResponse = await axios.get(
-      `https://oauth2.googleapis.com/tokeninfo?id_token=${token}`
-    );
-
-    const { email } = googleResponse.data;
-
-    const user = await User.findOne({ email });
-    if (!user)
-      return res
-        .status(404)
-        .json({ message: "User not found, please sign up first" });
-
     const { accessToken, refreshToken } = generateTokens(user);
 
+    // store or update refresh token
     let storedToken = await RefreshToken.findOne({ userId: user._id });
     if (storedToken) {
       storedToken.token = refreshToken;
@@ -109,16 +62,122 @@ export const googleLogin = async (req, res) => {
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
+    const message =
+      user.createdAt.getTime() > Date.now() - 10 * 1000
+        ? "Signup successful"
+        : "Login successful";
+
     return res.status(200).json({
-      message: "Login successful",
+      message,
       accessToken,
       user,
     });
   } catch (error) {
-    console.error("Google login error:", error);
-    res.status(500).json({ message: "Login failed" });
+    console.error("Google auth error:", error);
+    res.status(500).json({ message: "Google authentication failed" });
   }
 };
+
+// export const googleSignup = async (req, res) => {
+//   try {
+//     const { token } = req.body;
+
+//     const googleResponse = await axios.get(
+//       `https://oauth2.googleapis.com/tokeninfo?id_token=${token}`
+//     );
+
+//     const { email, name, picture, sub } = googleResponse.data;
+
+//     let existingUser = await User.findOne({ email });
+//     if (existingUser) {
+//       return res
+//         .status(400)
+//         .json({ message: "User already exists, please login" });
+//     }
+
+//     const newUser = await User.create({
+//       googleId: sub,
+//       email,
+//       username: name,
+//       picture,
+//     });
+
+//     await newUser.save();
+
+//     const { accessToken, refreshToken } = generateTokens(newUser);
+
+//     await RefreshToken.create({
+//       userId: newUser._id,
+//       token: refreshToken,
+//       expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+//     });
+
+//     res.cookie("refreshToken", refreshToken, {
+//       httpOnly: true,
+//       secure: process.env.NODE_ENV === "production",
+//       sameSite: "lax",
+//       maxAge: 7 * 24 * 60 * 60 * 1000,
+//     });
+
+//     return res.status(201).json({
+//       message: "Signup successful",
+//       accessToken,
+//       user: newUser,
+//     });
+//   } catch (error) {
+//     console.error("Google signup error:", error);
+//     res.status(500).json({ message: "Signup failed" });
+//   }
+// };
+
+// export const googleLogin = async (req, res) => {
+//   try {
+//     const { token } = req.body;
+
+//     const googleResponse = await axios.get(
+//       `https://oauth2.googleapis.com/tokeninfo?id_token=${token}`
+//     );
+
+//     const { email } = googleResponse.data;
+
+//     const user = await User.findOne({ email });
+//     if (!user)
+//       return res
+//         .status(404)
+//         .json({ message: "User not found, please sign up first" });
+
+//     const { accessToken, refreshToken } = generateTokens(user);
+
+//     let storedToken = await RefreshToken.findOne({ userId: user._id });
+//     if (storedToken) {
+//       storedToken.token = refreshToken;
+//       storedToken.expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+//       await storedToken.save();
+//     } else {
+//       await RefreshToken.create({
+//         userId: user._id,
+//         token: refreshToken,
+//         expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+//       });
+//     }
+
+//     res.cookie("refreshToken", refreshToken, {
+//       httpOnly: true,
+//       secure: process.env.NODE_ENV === "production",
+//       sameSite: "lax",
+//       maxAge: 7 * 24 * 60 * 60 * 1000,
+//     });
+
+//     return res.status(200).json({
+//       message: "Login successful",
+//       accessToken,
+//       user,
+//     });
+//   } catch (error) {
+//     console.error("Google login error:", error);
+//     res.status(500).json({ message: "Login failed" });
+//   }
+// };
 
 export const refresh = async (req, res) => {
   try {

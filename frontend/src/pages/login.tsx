@@ -16,14 +16,13 @@ export default function LoginPage() {
 
     try {
       const { data } = await api.post(
-        `${backendURL}/api/auth/google/login`,
+        `${backendURL}/api/auth/google/signup-login`,
         { token: credentialResponse.credential },
         { withCredentials: true }
       );
 
-      localStorage.setItem("accessToken", data.accessToken);
-
       await login(data.accessToken);
+
       alert(data.message);
       console.log("User:", data.user);
 
@@ -32,31 +31,27 @@ export default function LoginPage() {
       if (axios.isAxiosError(error) && error.response) {
         alert(error.response.data.message);
       } else {
-        alert("Login failed. Please try again.");
+        alert("Google authentication failed. Please try again.");
       }
-      console.error("Login failed:", error);
+      console.error("Google auth failed:", error);
     }
   };
 
   const handleGoogleError = () => {
-    console.error("Google login failed");
-    alert("Google login failed. Please try again.");
+    console.error("Google authentication failed");
+    alert("Google authentication failed. Please try again.");
   };
 
   return (
     <div className="flex flex-col items-center justify-center h-screen">
-      <h1 className="text-2xl font-bold mb-4">Sign in with Google</h1>
+      <h1 className="text-2xl font-bold mb-4">
+        Sign in or Sign up with Google
+      </h1>
 
       <GoogleLogin onSuccess={handleGoogleAuth} onError={handleGoogleError} />
 
       <p className="text-sm text-gray-600 mt-4">
-        Got no account?
-        <span
-          onClick={() => navigate("/signup")}
-          className="text-blue-600 hover:underline cursor-pointer ml-1"
-        >
-          Sign up here!
-        </span>
+        Continue with your Google account to access your dashboard.
       </p>
     </div>
   );

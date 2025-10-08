@@ -5,7 +5,6 @@ import VideoPage from "./pages/video";
 import ArtikelPage from "./pages/artikel";
 import ForumPage from "./pages/forum";
 import JurnalPage from "./pages/jurnal";
-import SignupPage from "./pages/signup";
 import DashboardPage from "./pages/dashboard";
 import LoginPage from "./pages/login";
 import { AuthProvider } from "./context/AuthContext";
@@ -18,7 +17,6 @@ export default function App() {
       <Routes>
         {/* public routes */}
         <Route path="/" element={<Home />} />
-        <Route path="/signup" element={<SignupPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/video" element={<VideoPage />} />
         <Route path="/artikel" element={<ArtikelPage />} />

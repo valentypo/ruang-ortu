@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import api from "../../api/api.ts";
 
 type User = {
@@ -14,6 +15,7 @@ export default function DashboardPage() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -42,6 +44,28 @@ export default function DashboardPage() {
     fetchProfile();
   }, []);
 
+  const handleLogout = async () => {
+    try {
+      await api.post(
+        `${backendURL}/api/auth/logout`,
+        {},
+        { withCredentials: true }
+      );
+      localStorage.removeItem("accessToken");
+      setUser(null);
+
+      alert("You've been logged out successfully.");
+      navigate("/login", { replace: true });
+    } catch (err: any) {
+      console.error("Logout failed:", err);
+      alert(
+        err.response?.data?.message ||
+          err.message ||
+          "Failed to log out. Please try again."
+      );
+    }
+  };
+
   if (loading) return <div>Loading profile...</div>;
   if (error) return <div className="text-red-500">Error: {error}</div>;
 
@@ -63,6 +87,13 @@ export default function DashboardPage() {
           <p>
             <strong>Email:</strong> {user.email}
           </p>
+
+          <button
+            onClick={handleLogout}
+            className="mt-6 bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded"
+          >
+            Logout
+          </button>
         </div>
       )}
     </div>
