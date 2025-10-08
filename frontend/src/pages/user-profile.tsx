@@ -13,7 +13,7 @@ type User = {
 
 const backendURL = import.meta.env.VITE_BACKEND_URL;
 
-export default function UserDashboardPage() {
+export default function UserProfilePage() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -73,7 +73,7 @@ export default function UserDashboardPage() {
 
   return (
     <div className="p-4 max-w-md mx-auto mt-8 border rounded shadow relative">
-      <h1 className="text-2xl font-bold mb-4">Dashboard</h1>
+      <h1 className="text-2xl font-bold mb-4">Profile</h1>
       {user && (
         <div className="flex flex-col items-center">
           {user.picture && (

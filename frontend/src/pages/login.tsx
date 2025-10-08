@@ -26,7 +26,7 @@ export default function LoginPage() {
       alert(data.message);
       console.log("User:", data.user);
 
-      navigate("/dashboard", { replace: true });
+      navigate("/profile", { replace: true });
     } catch (error) {
       if (axios.isAxiosError(error) && error.response) {
         alert(error.response.data.message);
@@ -51,7 +51,7 @@ export default function LoginPage() {
       <GoogleLogin onSuccess={handleGoogleAuth} onError={handleGoogleError} />
 
       <p className="text-sm text-gray-600 mt-4">
-        Continue with your Google account to access your dashboard.
+        Continue with your Google account to access more features.
       </p>
     </div>
   );

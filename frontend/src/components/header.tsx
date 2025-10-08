@@ -44,7 +44,7 @@ export default function Header() {
       return (
         <div className="flex items-center gap-2">
           <NavLink
-            to="/dashboard"
+            to="/profile"
             className={({ isActive }) =>
               [
                 "flex items-center gap-2 text-sm font-medium transition-colors border border-(--border) px-3 py-1.5 rounded-full",
@@ -76,7 +76,7 @@ export default function Header() {
     if (user) {
       return (
         <NavLink
-          to="/dashboard"
+          to="/profile"
           onClick={() => setOpen(false)}
           className={({ isActive }) =>
             [
