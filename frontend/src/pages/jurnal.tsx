@@ -27,7 +27,7 @@ export default function JurnalPage() {
     age: "",
     height: "",
     weight: "",
-    notes: "",
+    content: "",
   });
 
   const [loading, setLoading] = useState(false);
@@ -40,7 +40,7 @@ export default function JurnalPage() {
       age: "18 bulan",
       height: "82 cm",
       weight: "11.5 kg",
-      notes: "Mulai bisa berjalan tanpa bantuan",
+      content: "Mulai bisa berjalan tanpa bantuan",
       status: "normal",
     },
     {
@@ -49,7 +49,7 @@ export default function JurnalPage() {
       age: "17 bulan",
       height: "80 cm",
       weight: "11.2 kg",
-      notes: "Bisa bilang 5 kata: mama, papa, makan, minum, ayo",
+      content: "Bisa bilang 5 kata: mama, papa, makan, minum, ayo",
       status: "normal",
     },
   ];
@@ -60,35 +60,23 @@ export default function JurnalPage() {
   };
 
   const handleSubmit = async () => {
-    if (!formData.date || !formData.age || !formData.height || !formData.weight) {
-      setMessage("⚠️ Mohon isi semua field sebelum menyimpan.");
+    if (
+      !formData.date ||
+      !formData.age ||
+      !formData.height ||
+      !formData.weight
+    ) {
+      setMessage("Mohon isi semua field sebelum menyimpan.");
       return;
     }
 
     setLoading(true);
     setMessage("");
 
-    // --- panggil api backend buat nyimpen data ---
-    //
     // try {
-    //   const response = await fetch("https://", {
-    //     method: "POST",
-    //     headers: { "Content-Type": "application/json" },
-    //     body: JSON.stringify(formData),
-    //   });
-
-    //   if (response.ok) {
-    //     setMessage("✅ Catatan berhasil disimpan!");
-    //     setFormData({ date: "", age: "", height: "", weight: "", notes: "" });
-    //     setShowForm(false);
-    //   } else {
-    //     setMessage("❌ Gagal menyimpan data. Coba lagi nanti.");
-    //   }
+    //   const response = await axios.
     // } catch (error) {
-    //   console.error(error);
-    //   setMessage("❌ Terjadi kesalahan jaringan.");
-    // } finally {
-    //   setLoading(false);
+
     // }
   };
 
@@ -140,7 +128,9 @@ export default function JurnalPage() {
                 </div>
                 <div>
                   <p className="text-xs text-(--muted)">{label}</p>
-                  <p className="text-lg font-bold text-(--foreground)">{value}</p>
+                  <p className="text-lg font-bold text-(--foreground)">
+                    {value}
+                  </p>
                 </div>
               </div>
             </CardContent>
@@ -163,15 +153,31 @@ export default function JurnalPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="date">Tanggal</Label>
-                <Input id="date" type="date" value={formData.date} onChange={handleChange} />
+                <Input
+                  id="date"
+                  type="date"
+                  value={formData.date}
+                  onChange={handleChange}
+                />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="age">Usia</Label>
-                <Input id="age" placeholder="Contoh: 18 bulan" value={formData.age} onChange={handleChange} />
+                <Input
+                  id="age"
+                  placeholder="Contoh: 18 bulan"
+                  value={formData.age}
+                  onChange={handleChange}
+                />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="height">Tinggi Badan (cm)</Label>
-                <Input id="height" type="number" placeholder="82" value={formData.height} onChange={handleChange} />
+                <Input
+                  id="height"
+                  type="number"
+                  placeholder="82"
+                  value={formData.height}
+                  onChange={handleChange}
+                />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="weight">Berat Badan (kg)</Label>
@@ -187,11 +193,11 @@ export default function JurnalPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="notes">Catatan Milestone</Label>
+              <Label htmlFor="content">Catatan Milestone</Label>
               <Input
-                id="notes"
+                id="content"
                 placeholder="Contoh: Mulai bisa berjalan tanpa bantuan"
-                value={formData.notes}
+                value={formData.content}
                 onChange={handleChange}
               />
             </div>
@@ -262,7 +268,7 @@ export default function JurnalPage() {
                     </div>
                   </div>
                   <p className="text-sm mt-2 text-(--foreground) leading-relaxed">
-                    {milestone.notes}
+                    {milestone.content}
                   </p>
                 </div>
               </div>
