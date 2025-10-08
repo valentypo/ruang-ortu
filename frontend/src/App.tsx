@@ -5,7 +5,6 @@ import VideoPage from "./pages/video";
 import ArtikelPage from "./pages/artikel";
 import ForumPage from "./pages/forum";
 import JurnalPage from "./pages/jurnal";
-import DashboardPage from "./pages/dashboard";
 import LoginPage from "./pages/login";
 import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoutes";
@@ -22,14 +21,7 @@ export default function App() {
         <Route path="/artikel" element={<ArtikelPage />} />
 
         {/* protected routes */}
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute>
-              <DashboardPage />
-            </ProtectedRoute>
-          }
-        />
+
         <Route
           path="/forum"
           element={

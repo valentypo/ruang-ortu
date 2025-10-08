@@ -69,3 +69,43 @@ export const deleteEntry = async (req, res) => {
     res.status(500).json({ message: "Failed to delete journal entry" });
   }
 };
+
+export const getAllEntries = async (req, res) => {
+  try {
+    const userId = req.user._id;
+
+    if (!userId) {
+      return res.status(401).json({ message: "Unauthorized: User not found" });
+    }
+
+    const entries = await Journal.find({ userId }).sort({ date: -1 });
+
+    return res.status(200).json({
+      message: "All journal entries fetched successfully",
+      entries,
+    });
+  } catch (error) {
+    console.error("Error fetching journal entries:", error);
+    return res.status(500).json({ message: "Failed to fetch journal entries" });
+  }
+};
+
+export const getLatestEntry = async (req, res) => {
+  try {
+    const userId = req.user._id;
+
+    if (!userId) {
+      return res.status(401).json({ message: "Unauthorized: User not found" });
+    }
+    const latest = await Journal.findOne({ userId }).sort({ date: -1 });
+
+    if (!latest) {
+      return res.status(404).json({ message: "No journal entries found" });
+    }
+
+    res.status(200).json({ latest: latest });
+  } catch (error) {
+    console.error("Error fetching latest entry:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};

@@ -1,4 +1,10 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "../ui/card";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
@@ -13,7 +19,7 @@ interface FormData {
 
 interface JurnalFormProps {
   formData: FormData;
-  editingId: number | null;
+  editingId: string | null;
   loading: boolean;
   message: string;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;

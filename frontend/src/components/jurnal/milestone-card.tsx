@@ -1,14 +1,13 @@
 import { motion } from "framer-motion";
 import { Card, CardContent } from "../ui/card";
-import { Badge } from "../ui/badge";
 import { Pencil, Trash2 } from "lucide-react";
 
 interface MilestoneCardProps {
   milestone: any;
   index: number;
   total: number;
-  onEdit: (id: number) => void;
-  onDelete: (id: number) => void;
+  onEdit: (id: string) => void;
+  onDelete: (id: string) => void;
 }
 
 export const MilestoneCard = ({
@@ -35,12 +34,6 @@ export const MilestoneCard = ({
                 <span className="font-semibold text-(--foreground)">
                   {milestone.age}
                 </span>
-                <Badge
-                  variant="secondary"
-                  className="text-xs bg-(--brand)/10 text-(--brand)"
-                >
-                  {milestone.status}
-                </Badge>
               </div>
               <p className="text-sm text-(--muted)">
                 {new Date(milestone.date).toLocaleDateString("id-ID", {
@@ -61,7 +54,7 @@ export const MilestoneCard = ({
                 <motion.button
                   whileHover={{ scale: 1.1 }}
                   whileTap={{ scale: 0.95 }}
-                  onClick={() => onEdit(milestone.id)}
+                  onClick={() => onEdit(milestone._id)}
                   className="p-2 rounded-full bg-blue-100 hover:bg-blue-200 text-blue-600 transition"
                 >
                   <Pencil size={16} />
@@ -70,7 +63,7 @@ export const MilestoneCard = ({
                 <motion.button
                   whileHover={{ scale: 1.1 }}
                   whileTap={{ scale: 0.95 }}
-                  onClick={() => onDelete(milestone.id)}
+                  onClick={() => onDelete(milestone._id)}
                   className="p-2 rounded-full bg-red-100 hover:bg-red-200 text-red-600 transition"
                 >
                   <Trash2 size={16} />

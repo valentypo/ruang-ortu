@@ -2,8 +2,8 @@ import { MilestoneCard } from "./milestone-card";
 
 interface MilestoneListProps {
   milestones: any[];
-  onEdit: (id: number) => void;
-  onDelete: (id: number) => void;
+  onEdit: (id: string) => void;
+  onDelete: (id: string) => void;
 }
 
 export const MilestoneList = ({
@@ -17,7 +17,7 @@ export const MilestoneList = ({
     </h2>
     {milestones.map((m, i) => (
       <MilestoneCard
-        key={m.id}
+        key={m._id}
         milestone={m}
         index={i}
         total={milestones.length}
