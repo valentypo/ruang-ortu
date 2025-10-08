@@ -3,6 +3,7 @@ import dotenv from "dotenv";
 import mongoose from "mongoose";
 import cookieParser from "cookie-parser";
 import AuthRoutes from "./routes/auth.js";
+import JournalRoutes from "./routes/journal.js";
 import cors from "cors";
 
 const app = express();
@@ -21,6 +22,7 @@ app.use(
 
 //routes
 app.use("/api/auth", AuthRoutes);
+app.use("/api/journal", JournalRoutes);
 
 const startServer = async () => {
   try {

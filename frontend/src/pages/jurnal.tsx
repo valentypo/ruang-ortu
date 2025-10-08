@@ -21,7 +21,9 @@ import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
 import { Badge } from "../components/ui/badge";
+import api from "../../api/api";
 
+const backendURL = import.meta.env.VITE_BACKEND_URL;
 export default function JurnalPage() {
   const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState({
@@ -72,7 +74,8 @@ export default function JurnalPage() {
       !formData.date ||
       !formData.age ||
       !formData.height ||
-      !formData.weight
+      !formData.weight ||
+      !formData.content
     ) {
       setMessage("Mohon isi semua field sebelum menyimpan.");
       return;
@@ -80,6 +83,32 @@ export default function JurnalPage() {
 
     setLoading(true);
     setMessage("");
+
+    try {
+      const token = localStorage.getItem("accessToken");
+      const { data } = await api.post(`${backendURL}/api/journal/`, formData, {
+        headers: { Authorization: `Bearer ${token}` },
+        withCredentials: true,
+      });
+
+      console.log("New journal entry created:", data.entry);
+      setMessage("Entri jurnal berhasil disimpan!");
+
+      setShowForm(false);
+      setEditingId(null);
+      setFormData({
+        date: "",
+        age: "",
+        height: "",
+        weight: "",
+        content: "",
+      });
+    } catch (error: any) {
+      setMessage(
+        error.response?.data?.message ||
+          "Terjadi kesalahan saat menyimpan entri."
+      );
+    }
 
     setTimeout(() => {
       setLoading(false);
@@ -296,7 +325,9 @@ export default function JurnalPage() {
                     />
                   </div>
 
-                  {message && <p className="text-sm text-(--muted)">{message}</p>}
+                  {message && (
+                    <p className="text-sm text-(--muted)">{message}</p>
+                  )}
 
                   <div className="flex gap-2 justify-end">
                     <Button
@@ -425,7 +456,8 @@ export default function JurnalPage() {
                 Hapus Catatan?
               </h3>
               <p className="text-sm text-(--muted) mt-2">
-                Apakah Anda yakin ingin menghapus catatan ini? Tindakan ini tidak dapat dibatalkan.
+                Apakah Anda yakin ingin menghapus catatan ini? Tindakan ini
+                tidak dapat dibatalkan.
               </p>
               <div className="flex justify-center gap-3 mt-5">
                 <Button

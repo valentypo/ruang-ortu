@@ -11,7 +11,7 @@ const journalSchema = new mongoose.Schema({
   date: { type: Date, required: true },
   height: { type: Number, require: true },
   weight: { type: Number, required: true },
-  age: { type: Number, required: true },
+  age: { type: String, required: true },
   createdAt: { type: Date, default: Date.now },
 });
 
