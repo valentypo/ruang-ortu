@@ -4,7 +4,7 @@ import { Button } from "../components/ui/button";
 import { BookOpen, Plus } from "lucide-react";
 import { SummaryCards } from "../components/jurnal/summary-cards";
 import { JurnalForm } from "../components/jurnal/jurnal-form";
-import { MilestoneList } from "../components/jurnal/milestone-list";
+import { EntriesList } from "../components/jurnal/entries-list";
 import { ConfirmDialog } from "../components/confirm-dialog";
 import api from "../../api/api";
 
@@ -242,7 +242,7 @@ export default function JurnalPage() {
         )}
       </AnimatePresence>
 
-      <MilestoneList
+      <EntriesList
         milestones={allEntries}
         onEdit={handleEdit}
         onDelete={(id) => setDeleteModal({ open: true, id })}

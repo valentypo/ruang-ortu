@@ -1,22 +1,22 @@
-import { MilestoneCard } from "./milestone-card";
+import { EntriesCard } from "./entries-card";
 
-interface MilestoneListProps {
+interface EntriesListProps {
   milestones: any[];
   onEdit: (id: string) => void;
   onDelete: (id: string) => void;
 }
 
-export const MilestoneList = ({
+export const EntriesList = ({
   milestones,
   onEdit,
   onDelete,
-}: MilestoneListProps) => (
+}: EntriesListProps) => (
   <div className="space-y-4">
     <h2 className="text-xl font-semibold text-(--foreground)">
       Riwayat Perkembangan
     </h2>
     {milestones.map((m, i) => (
-      <MilestoneCard
+      <EntriesCard
         key={m._id}
         milestone={m}
         index={i}

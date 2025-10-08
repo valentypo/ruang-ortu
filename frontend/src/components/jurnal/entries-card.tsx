@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { Card, CardContent } from "../ui/card";
 import { Pencil, Trash2 } from "lucide-react";
 
-interface MilestoneCardProps {
+interface EntriesCardProps {
   milestone: any;
   index: number;
   total: number;
@@ -10,13 +10,13 @@ interface MilestoneCardProps {
   onDelete: (id: string) => void;
 }
 
-export const MilestoneCard = ({
+export const EntriesCard = ({
   milestone,
   index,
   total,
   onEdit,
   onDelete,
-}: MilestoneCardProps) => (
+}: EntriesCardProps) => (
   <Card className="rounded-xl border border-(--border) bg-gradient-to-br from-(--surface) to-(--brand)/5 shadow-sm hover:shadow-md transition">
     <CardContent className="pt-6">
       <div className="flex items-start gap-4">
