@@ -14,6 +14,26 @@
 @layer base {
   :root {
     color-scheme: light;
+    --brand-light: #f0f7ff;
+    --brand-muted: #60a5fa;
+    --brand-dark: #1d4ed8;
+    
+    --accent-1: #f9a8d4;
+    --accent-2: #818cf8;
+    --accent-3: #34d399;
+    
+    --surface-1: #ffffff;
+    --surface-2: #f8fafc;
+    --surface-3: #f1f5f9;
+    
+    --text-1: #0f172a;
+    --text-2: #334155;
+    --text-3: #64748b;
+
+    --hover-bg: #e2eeff;
+    --hover-brand: #2563eb;
+    --hover-surface: #f1f5f9;
+    --hover-muted: #94a3b8;
   }
   html,
   body,

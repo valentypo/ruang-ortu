@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/AuthContext.tsx";
+import { ConfirmDialog } from "../components/confirm-dialog.tsx";
 import api from "../../api/api.ts";
 
 type User = {
@@ -13,7 +13,7 @@ type User = {
 
 const backendURL = import.meta.env.VITE_BACKEND_URL;
 
-export default function DashboardPage() {
+export default function UserDashboardPage() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -99,46 +99,15 @@ export default function DashboardPage() {
         </div>
       )}
 
-      <AnimatePresence>
-        {showLogoutConfirm && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50"
-          >
-            <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.8, opacity: 0 }}
-              transition={{ type: "spring", stiffness: 300, damping: 20 }}
-              className="bg-white rounded-xl p-6 shadow-lg w-[90%] max-w-sm text-center"
-            >
-              <h3 className="text-lg font-semibold text-gray-800">
-                Keluar dari akun?
-              </h3>
-              <p className="text-sm text-gray-500 mt-2">
-                Apakah Anda yakin ingin keluar dari akun Anda?
-              </p>
-
-              <div className="flex justify-center gap-3 mt-5">
-                <button
-                  onClick={() => setShowLogoutConfirm(false)}
-                  className="border border-blue-400 text-blue-500 hover:bg-blue-50 px-4 py-2 rounded-md transition"
-                >
-                  Batal
-                </button>
-                <button
-                  onClick={handleLogoutConfirm}
-                  className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-md transition"
-                >
-                  Keluar
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <ConfirmDialog
+        open={showLogoutConfirm}
+        title="Keluar dari akun?"
+        message="Apakah Anda yakin ingin keluar dari akun Anda?"
+        confirmText="Keluar"
+        cancelText="Batal"
+        onConfirm={handleLogoutConfirm}
+        onCancel={() => setShowLogoutConfirm(false)}
+      />
     </div>
   );
 }

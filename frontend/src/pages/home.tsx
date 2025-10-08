@@ -5,7 +5,7 @@ import { PlayCircle, FileText, Users, BookOpen } from "lucide-react";
 export default function Home() {
   const features = [
     {
-      id: "video",
+      id: "videos",
       title: "Video Edukasi",
       description: "Video parenting 1–3 menit yang praktis dan mudah dipahami",
       icon: <PlayCircle size={20} />,
