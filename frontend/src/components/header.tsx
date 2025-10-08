@@ -21,7 +21,7 @@ type NavItem = {
 
 const navItems: NavItem[] = [
   { label: "Beranda", to: "/", icon: <Home size={16} /> },
-  { label: "Video", to: "/video", icon: <Play size={16} /> },
+  { label: "Video", to: "/videos", icon: <Play size={16} /> },
   { label: "Artikel", to: "/artikel", icon: <BookText size={16} /> },
   { label: "Forum", to: "/forum", icon: <MessageSquare size={16} /> },
   { label: "Jurnal", to: "/jurnal", icon: <BarChart2 size={16} /> },
@@ -30,7 +30,7 @@ const navItems: NavItem[] = [
 export default function Header() {
   const [open, setOpen] = useState(false);
   const [elevated, setElevated] = useState(false);
-  const { user } = useAuth(); // Use the auth context instead of local state
+  const { user } = useAuth();
 
   useEffect(() => {
     const onScroll = () => setElevated(window.scrollY > 2);
@@ -42,9 +42,50 @@ export default function Header() {
   const AuthSection = () => {
     if (user) {
       return (
+        <div className="flex items-center gap-2">
+          <NavLink
+            to="/dashboard"
+            className={({ isActive }) =>
+              [
+                "flex items-center gap-2 text-sm font-medium transition-colors border border-(--border) px-3 py-1.5 rounded-full",
+                isActive
+                  ? "bg-(--brand) text-(--brand-contrast) border-transparent"
+                  : "text-(--muted) hover:text-(--foreground) hover:bg-(--brand)/10",
+              ].join(" ")
+            }
+          >
+            <User size={16} />
+            <span>{user.username}</span>
+          </NavLink>
+        </div>
+      );
+    }
+
+    return (
+      <NavLink
+        to="/login"
+        className="text-sm font-medium text-(--muted) hover:text-(--foreground) hover:bg-(--brand)/10 transition-colors border border-(--border) px-3 py-1.5 rounded-full"
+      >
+        Masuk
+      </NavLink>
+    );
+  };
+
+  // Update mobile menu auth section too
+  const MobileAuthSection = () => {
+    if (user) {
+      return (
         <NavLink
           to="/dashboard"
-          className="flex items-center gap-2 text-sm font-medium text-(--muted) hover:text-(--foreground) transition-colors border border-(--border) px-3 py-1.5 rounded-full"
+          onClick={() => setOpen(false)}
+          className={({ isActive }) =>
+            [
+              "flex items-center gap-2 text-sm font-medium transition-colors rounded-lg px-3 py-2",
+              isActive
+                ? "bg-(--brand) text-(--brand-contrast)"
+                : "text-(--foreground) hover:text-(--brand) hover:bg-(--brand)/10",
+            ].join(" ")
+          }
         >
           <User size={16} />
           <span>{user.username}</span>
@@ -55,7 +96,8 @@ export default function Header() {
     return (
       <NavLink
         to="/login"
-        className="text-sm font-medium text-(--muted) hover:text-(--foreground) transition-colors border border-(--border) px-3 py-1.5 rounded-full"
+        onClick={() => setOpen(false)}
+        className="text-sm font-medium text-(--foreground) hover:text-(--brand) transition"
       >
         Masuk
       </NavLink>
@@ -128,7 +170,7 @@ export default function Header() {
         </nav>
 
         {/* Right: Auth */}
-        <div className="hidden md:flex items-center gap-2">
+        <div className="hidden md:flex items-center gap-2" key={user ? 'logged-in' : 'logged-out'}>
           <AuthSection />
         </div>
 
@@ -177,25 +219,8 @@ export default function Header() {
                 </li>
               ))}
               <hr className="border-(--border)" />
-              <li className="flex justify-between px-1">
-                {user ? (
-                  <NavLink
-                    to="/dashboard"
-                    onClick={() => setOpen(false)}
-                    className="flex items-center gap-2 text-sm font-medium text-(--foreground) hover:text-(--brand) transition"
-                  >
-                    <User size={16} />
-                    <span>{user.username}</span>
-                  </NavLink>
-                ) : (
-                  <NavLink
-                    to="/signin"
-                    onClick={() => setOpen(false)}
-                    className="text-sm font-medium text-(--foreground) hover:text-(--brand) transition"
-                  >
-                    Masuk
-                  </NavLink>
-                )}
+              <li className="flex justify-between px-1" key={user ? 'logged-in' : 'logged-out'}>
+                <MobileAuthSection />
               </li>
             </ul>
           </motion.div>
