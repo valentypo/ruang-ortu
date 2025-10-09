@@ -1,70 +1,85 @@
 import { useEffect, useState, useMemo } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import { VideoCard } from "../components/videos/video-card";
 import { SearchBar } from "../components/search-bar";
-import { Button } from "../components/ui/button";
+import api from "../../api/api";
+import { SmartPagination } from "../components/smart-pagination";
 
 const VideosPage = () => {
   const [videos, setVideos] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [debouncedQuery, setDebouncedQuery] = useState("");
+
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const searchParams = new URLSearchParams(location.search);
+  const queryParam = searchParams.get("query") || "";
+
+  const [searchQuery, setSearchQuery] = useState(queryParam);
   const [currentPage, setCurrentPage] = useState(1);
 
   const videosPerPage = 9;
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedQuery(searchQuery);
-    }, 200);
+    setCurrentPage(1);
+  }, [queryParam]);
 
-    return () => clearTimeout(timer);
-  }, [searchQuery]);
-  
-  // untuk shuffle video, biar random
-  const shuffleArray = (array: any[]) => {
-    const shuffled = [...array];
-    for (let i = shuffled.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-    }
-    return shuffled;
-  };
+  const totalPages = Math.ceil(
+    (videos.filter((video) =>
+      video.title.toLowerCase().includes(queryParam.toLowerCase())
+    ).length || 1) / videosPerPage
+  );
 
   useEffect(() => {
-    const fetchVideos = async () => {
-      try {
-        const res = await fetch("http://localhost:3000/api/videos");
-        if (!res.ok) throw new Error("Failed to fetch videos");
-        const data = await res.json();
-        const shuffledData = shuffleArray(data);
-        setVideos(shuffledData);
-      } catch (err: any) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchVideos();
-  }, []);
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages || 1);
+    }
+  }, [totalPages, currentPage]);
+
+const shuffleArray = (array: any[]) => {
+  const shuffled = [...array];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+};
+
+useEffect(() => {
+  const fetchVideos = async () => {
+    try {
+      const res = await api.get("/api/videos");
+      const shuffledData = shuffleArray(res.data);
+      setVideos(shuffledData);
+    } catch (err: any) { 
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+  fetchVideos();
+}, []);
+
+  const handleSearch = () => {
+    if (searchQuery.trim()) {
+      navigate(`?query=${encodeURIComponent(searchQuery.trim())}`);
+    } else {
+      navigate("/videos");
+    }
+  };
 
   const filteredVideos = useMemo(() => {
     return videos.filter((video) =>
-      video.title.toLowerCase().includes(debouncedQuery.toLowerCase())
+      video.title.toLowerCase().includes(queryParam.toLowerCase())
     );
-  }, [videos, debouncedQuery]);
+  }, [videos, queryParam]);
 
-  const totalPages = Math.ceil(filteredVideos.length / videosPerPage);
   const startIndex = (currentPage - 1) * videosPerPage;
   const currentVideos = filteredVideos.slice(
     startIndex,
     startIndex + videosPerPage
   );
-
-  const handlePageChange = (page: number) => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    setCurrentPage(page);
-  };
 
   if (loading)
     return (
@@ -93,11 +108,26 @@ const VideosPage = () => {
       </div>
 
       {/* Search Bar */}
-      <SearchBar
-        searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
-        placeholder="Cari video parenting..."
-      />
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          handleSearch();
+        }}
+      >
+        <SearchBar
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
+          placeholder="Cari video parenting..."
+        />
+      </form>
+
+      {/* Results Info */}
+      {queryParam && (
+        <p className="text-(--muted) mb-6">
+          Menampilkan hasil untuk:{" "}
+          <span className="text-(--brand) font-semibold">"{queryParam}"</span>
+        </p>
+      )}
 
       {/* Video Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
@@ -107,32 +137,23 @@ const VideosPage = () => {
           ))
         ) : (
           <p className="text-center text-(--muted) col-span-full">
-            {debouncedQuery
-              ? "Tidak ada video yang cocok dengan pencarianmu."
+            {queryParam
+              ? `Tidak ada video yang cocok dengan "${queryParam}".`
               : "Belum ada video tersedia."}
           </p>
         )}
       </div>
 
-      {/* Pagination Controls */}
-      {totalPages > 1 && (
-        <div className="flex justify-center gap-2 flex-wrap">
-          {Array.from({ length: totalPages }, (_, index) => (
-            <Button
-              key={index}
-              variant={currentPage === index + 1 ? "default" : "outline"}
-              onClick={() => handlePageChange(index + 1)}
-              className={`w-10 h-10 rounded-full ${
-                currentPage === index + 1
-                  ? "bg-(--brand) text-white"
-                  : "border-(--border) text-(--foreground)"
-              }`}
-            >
-              {index + 1}
-            </Button>
-          ))}
-        </div>
-      )}
+      {/* Pagination */}
+      <SmartPagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPageChange={(page) => {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          setCurrentPage(page);
+        }}
+      />
+
     </main>
   );
 };
