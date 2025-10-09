@@ -48,7 +48,7 @@ export default function JurnalPage() {
       setMessage("");
 
       const token = localStorage.getItem("accessToken");
-      const { data } = await api.get("/api/journal/all", {
+      const { data } = await api.get(`${backendURL}/api/journal/all`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },

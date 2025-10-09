@@ -5,6 +5,8 @@ import cookieParser from "cookie-parser";
 import AuthRoutes from "./routes/auth.js";
 import JournalRoutes from "./routes/journal.js";
 import videoRoutes from "./routes/video.js";
+import PostRoutes from "./routes/post.js";
+import CommentRoutes from "./routes/comment.js";
 import cors from "cors";
 
 const app = express();
@@ -12,6 +14,7 @@ const port = 3000;
 dotenv.config();
 
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
 app.use(
@@ -25,6 +28,8 @@ app.use(
 app.use("/api/auth", AuthRoutes);
 app.use("/api/journal", JournalRoutes);
 app.use("/api/videos", videoRoutes);
+app.use("/api/post", PostRoutes);
+app.use("/api/comment", CommentRoutes);
 
 const startServer = async () => {
   try {

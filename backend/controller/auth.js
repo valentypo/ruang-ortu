@@ -37,6 +37,7 @@ export const googleAuth = async (req, res) => {
         email,
         username: name,
         picture,
+        likedPosts: [],
       });
     }
     const { accessToken, refreshToken } = generateTokens(user);

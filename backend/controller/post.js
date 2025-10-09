@@ -1,0 +1,111 @@
+import Post from "../models/Post.js";
+import cloudinary from "../config/cloudinary.js";
+import User from "../models/User.js";
+
+export const createNewPost = async (req, res) => {
+  try {
+    let imageUrls = [];
+    if (req.files && req.files.length > 0) {
+      const uploadPromises = req.files.map((file) =>
+        cloudinary.uploader.upload(file.path, {
+          folder: "forum_posts",
+        })
+      );
+
+      const uploadResults = await Promise.all(uploadPromises);
+      imageUrls = uploadResults.map((result) => result.secure_url);
+    }
+
+    const post = new Post({
+      userId: req.user._id,
+      content: req.body.content,
+      images: imageUrls,
+      likes: [],
+      createdAt: new Date(),
+      comment: [],
+    });
+
+    await post.save();
+
+    res.status(201).json({
+      message: "Post created successfully",
+      post,
+    });
+  } catch (error) {
+    console.error("Error creating new post:", error.message);
+    res
+      .status(500)
+      .json({ message: "Error in creating post", error: error.message });
+  }
+};
+
+export const getAllPost = async (req, res) => {
+  try {
+    const posts = await Post.find()
+      .populate("userId", "username email")
+      .populate("likes", "_id")
+      .sort({ createdAt: -1 });
+
+    res.status(200).json({
+      message: "Fetching all posts successful",
+      posts,
+    });
+  } catch (error) {
+    console.log("error in fetching all posts", error);
+    res.status(500).json({ message: "Error in getting all posts" });
+  }
+};
+
+export const deletePost = async (req, res) => {
+  try {
+    await Post.findByIdAndDelete(req.params.id);
+    res.json({ message: "Post deleted successfully" });
+  } catch (error) {
+    console.log("error in deleting post");
+    res.status(401).json({ message: "Error in deleting post" });
+  }
+};
+
+export const likePost = async (req, res) => {
+  try {
+    const postId = req.params.id;
+    const userId = req.user._id;
+
+    const post = await Post.findById(postId);
+    if (!post) return res.status(404).json({ message: "Post not found" });
+
+    if (post.likes.includes(userId)) {
+      return res.status(400).json({ message: "You already liked this post" });
+    }
+
+    await Post.findByIdAndUpdate(postId, { $addToSet: { likes: userId } });
+    await User.findByIdAndUpdate(userId, { $addToSet: { likedPosts: postId } });
+
+    res.status(200).json({ message: "Post liked successfully" });
+  } catch (error) {
+    console.error("Error liking post:", error);
+    res.status(500).json({ message: "Error liking post" });
+  }
+};
+
+export const unlikePost = async (req, res) => {
+  try {
+    const postId = req.params.id;
+    const userId = req.user._id;
+
+    const post = await Post.findById(postId);
+    if (!post) return res.status(404).json({ message: "Post not found" });
+
+    if (!post.likes.includes(userId)) {
+      return res.status(400).json({ message: "You haven't liked this post" });
+    }
+
+    await Post.findByIdAndUpdate(postId, { $pull: { likes: userId } });
+    await User.findByIdAndUpdate(userId, { $pull: { likedPosts: postId } });
+
+    res.status(200).json({ message: "Post unliked successfully" });
+  } catch (error) {
+    console.error("Error unliking post:", error);
+    res.status(500).json({ message: "Error unliking post" });
+  }
+};
