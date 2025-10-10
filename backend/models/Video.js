@@ -8,7 +8,7 @@ const videoSchema = new mongoose.Schema({
   duration: { type: String, required: true },
   ageRange: { type: String , required: true},
   tags: [String],
-  uploadedAt: { type: Date }
+  uploadedAt: { type: Date , required: true}
 });
 
 export default mongoose.model("Video", videoSchema);

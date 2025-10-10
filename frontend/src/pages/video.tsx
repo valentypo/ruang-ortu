@@ -84,7 +84,7 @@ useEffect(() => {
   if (loading)
     return (
       <div className="text-center py-20 text-(--muted)">
-        Loading videos...
+        Loading...
       </div>
     );
 
