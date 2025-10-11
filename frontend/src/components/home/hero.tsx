@@ -1,5 +1,5 @@
 import { Button } from "../../components/ui/button";
-import { ArrowRight, BookOpenText } from "lucide-react";
+import { ArrowRight, BookOpenText, StarIcon } from "lucide-react";
 import { motion } from "framer-motion";
 import heroImage from "../../assets/parenting3.jpg";
 
@@ -153,7 +153,7 @@ export default function Hero() {
                 animate={{ rotate: [0, 10, -10, 0] }}
                 transition={{ duration: 2, repeat: Infinity, repeatDelay: 3 }}
               >
-                ⭐
+                <StarIcon size={16} fill="currentColor" stroke="none" className="text-yellow-500" />
               </motion.span>
               4.9/5 rating
             </motion.span>

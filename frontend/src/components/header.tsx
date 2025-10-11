@@ -11,6 +11,7 @@ import {
 import { NavLink } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "../context/AuthContext";
+import Logo from "../assets/logo-ruangortu.png"
 
 type NavItem = {
   label: string;
@@ -157,22 +158,18 @@ export default function Header() {
           }}
           aria-label="RuangOrtu"
         >
-          {/* Placeholder for logo - replace with your image */}
+          {/* Logo */}
           <div className="relative">
-            <div className="w-11 h-11 rounded-2xl bg-(--brand) flex items-center justify-center overflow-hidden group-hover:scale-105 transition-transform duration-300 shadow-lg shadow-(--brand)/30">
-              <img
-                src="/logo-placeholder.png"
-                alt="RuangOrtu Logo"
-                className="w-full h-full object-cover"
-                onError={(e) => {
-                  // Fallback if image doesn't exist
-                  e.currentTarget.style.display = "none";
-                  e.currentTarget.parentElement!.innerHTML =
-                    '<span class="text-white font-bold text-xl">R</span>';
-                }}
-              />
-            </div>
-            <div className="absolute -top-1 -right-1 w-3 h-3 bg-(--accent-3) rounded-full animate-pulse" />
+            <img
+              src={Logo}
+              alt="RuangOrtu Logo"
+              className="w-14 h-14 object-contain transition-transform duration-300 group-hover:scale-105"
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+                e.currentTarget.parentElement!.innerHTML =
+                  '<span class="text-white font-bold text-2xl">R</span>';
+              }}
+            />
           </div>
           <div className="flex flex-col">
             <span className="text-base md:text-lg font-bold text-(--text-1) group-hover:text-(--brand) transition-colors duration-300">
@@ -185,7 +182,7 @@ export default function Header() {
         </NavLink>
 
         {/* Center: Nav with enhanced styling */}
-        <nav className="hidden md:flex items-center gap-2 absolute left-1/2 -translate-x-1/2">
+        <nav className="hidden lg:flex items-center gap-2 absolute left-1/2 -translate-x-1/2">
           <ul className="flex items-center gap-1 bg-(--surface-2) rounded-full p-1.5 border-2 border-(--border) overflow-visible">
             {navItems.map((item) => (
               <li key={item.label} className="relative">
@@ -245,7 +242,7 @@ export default function Header() {
 
         {/* Right: Auth */}
         <div
-          className="hidden md:flex items-center gap-3"
+          className="hidden lg:flex items-center gap-3"
           key={user ? "logged-in" : "logged-out"}
         >
           <AuthSection />
@@ -258,7 +255,7 @@ export default function Header() {
           aria-expanded={open}
           aria-controls="mobile-nav"
           onClick={() => setOpen((v) => !v)}
-          className="inline-flex items-center justify-center rounded-xl border-2 border-(--border) bg-(--surface-1) p-2.5 text-(--text-1) md:hidden hover:bg-(--brand-light)/20 hover:border-(--brand-light) transition-all duration-300"
+          className="inline-flex items-center justify-center rounded-xl border-2 border-(--border) bg-(--surface-1) p-2.5 text-(--text-1) lg:hidden hover:bg-(--brand-light)/20 hover:border-(--brand-light) transition-all duration-300"
         >
           <motion.div
             animate={{ rotate: open ? 180 : 0 }}
@@ -278,7 +275,7 @@ export default function Header() {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="md:hidden overflow-hidden border-t-2 border-(--border) bg-(--surface-1)"
+            className="lg:hidden overflow-hidden border-t-2 border-(--border) bg-(--surface-1)"
           >
             <ul className="space-y-1.5 px-4 py-4">
               {navItems.map((item, index) => (
