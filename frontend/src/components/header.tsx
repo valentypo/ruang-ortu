@@ -110,7 +110,20 @@ export default function Header() {
           }
         >
           <div className="w-8 h-8 rounded-full bg-(--brand) text-(--brand-contrast) flex items-center justify-center font-bold text-sm">
-            {user.username.charAt(0).toUpperCase()}
+            {user.picture ? (
+              <img
+                src={user.picture}
+                alt={user.username}
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  const target = e.target as HTMLImageElement;
+                  target.onerror = null;
+                  target.src = "";
+                }}
+              />
+            ) : (
+              user.username.charAt(0).toUpperCase()
+            )}
           </div>
           <span>{user.username}</span>
         </NavLink>
