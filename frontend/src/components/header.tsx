@@ -6,8 +6,7 @@ import {
   Play,
   BookText,
   MessageSquare,
-  BarChart2,
-  User,
+  BarChart2
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -20,11 +19,11 @@ type NavItem = {
 };
 
 const navItems: NavItem[] = [
-  { label: "Beranda", to: "/", icon: <Home size={16} /> },
-  { label: "Video", to: "/videos", icon: <Play size={16} /> },
-  { label: "Artikel", to: "/artikel", icon: <BookText size={16} /> },
-  { label: "Forum", to: "/forum", icon: <MessageSquare size={16} /> },
-  { label: "Jurnal", to: "/jurnal", icon: <BarChart2 size={16} /> },
+  { label: "Beranda", to: "/", icon: <Home size={18} /> },
+  { label: "Video", to: "/videos", icon: <Play size={18} /> },
+  { label: "Artikel", to: "/artikel", icon: <BookText size={18} /> },
+  { label: "Forum", to: "/forum", icon: <MessageSquare size={18} /> },
+  { label: "Jurnal", to: "/jurnal", icon: <BarChart2 size={18} /> },
 ];
 
 export default function Header() {
@@ -42,52 +41,64 @@ export default function Header() {
   const AuthSection = () => {
     if (user) {
       return (
-        <div className="flex items-center gap-2">
-          <NavLink
-            to="/profile"
-            className={({ isActive }) =>
-              [
-                "flex items-center gap-2 text-sm font-medium transition-colors border border-(--border) px-3 py-1.5 rounded-full",
-                isActive
-                  ? "bg-(--brand) text-(--brand-contrast) border-transparent"
-                  : "text-(--muted) hover:text-(--foreground) hover:bg-(--brand)/10",
-              ].join(" ")
-            }
-          >
-            <User size={16} />
-            <span>{user.username}</span>
-          </NavLink>
-        </div>
+        <NavLink
+          to="/profile"
+          onClick={() => {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            setOpen(false);
+          }}
+          className={({ isActive }) =>
+            [
+              "flex items-center gap-2.5 text-sm font-semibold transition-all duration-300 border-2 px-4 py-2 rounded-full group",
+              isActive
+                ? "bg-(--brand) text-(--brand-contrast) border-(--brand) shadow-lg shadow-(--brand)/30"
+                : "text-(--text-2) hover:text-(--brand) border-(--border) hover:border-(--brand-light) hover:bg-(--brand-light)/20",
+            ].join(" ")
+          }
+        >
+          <div className="w-7 h-7 rounded-full bg-(--brand) text-(--brand-contrast) flex items-center justify-center font-bold text-xs group-hover:scale-110 transition-transform duration-300">
+            {user.username.charAt(0).toUpperCase()}
+          </div>
+          <span className="hidden sm:inline">{user.username}</span>
+        </NavLink>
       );
     }
 
     return (
       <NavLink
         to="/login"
-        className="text-sm font-medium text-(--muted) hover:text-(--foreground) hover:bg-(--brand)/10 transition-colors border border-(--border) px-3 py-1.5 rounded-full"
+        className="text-sm font-semibold text-(--text-2) hover:text-(--brand) hover:bg-(--brand-light)/20 transition-all duration-300 border-2 border-(--border) hover:border-(--brand-light) px-5 py-2 rounded-full"
+        onClick={() => {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          setOpen(false);
+        }}
       >
         Masuk
       </NavLink>
     );
   };
 
-  // Update mobile menu auth section too
   const MobileAuthSection = () => {
     if (user) {
       return (
         <NavLink
           to="/profile"
-          onClick={() => setOpen(false)}
+          onClick={() => {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            setOpen(false);
+          }}
           className={({ isActive }) =>
             [
-              "flex items-center gap-2 text-sm font-medium transition-colors rounded-lg px-3 py-2",
+              "flex items-center gap-3 text-sm font-semibold transition-colors rounded-xl px-4 py-3",
               isActive
                 ? "bg-(--brand) text-(--brand-contrast)"
-                : "text-(--foreground) hover:text-(--brand) hover:bg-(--brand)/10",
+                : "text-(--text-1) hover:text-(--brand) hover:bg-(--brand-light)/20",
             ].join(" ")
           }
         >
-          <User size={16} />
+          <div className="w-8 h-8 rounded-full bg-(--brand) text-(--brand-contrast) flex items-center justify-center font-bold text-sm">
+            {user.username.charAt(0).toUpperCase()}
+          </div>
           <span>{user.username}</span>
         </NavLink>
       );
@@ -96,8 +107,11 @@ export default function Header() {
     return (
       <NavLink
         to="/login"
-        onClick={() => setOpen(false)}
-        className="text-sm font-medium text-(--foreground) hover:text-(--brand) transition"
+        onClick={() => {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          setOpen(false);
+        }}
+        className="text-sm font-semibold text-(--text-1) hover:text-(--brand) transition px-4 py-3 hover:bg-(--brand-light)/20 rounded-xl"
       >
         Masuk
       </NavLink>
@@ -105,62 +119,89 @@ export default function Header() {
   };
 
   return (
-    <header
-      className={[
-        "sticky top-0 z-20 border-b border-(--border) bg-(--surface)/95 backdrop-blur supports-[backdrop-filter]:bg-(--surface)/85",
-        elevated ? "shadow-sm" : "",
-      ].join(" ")}
-    >
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4">
-        {/* Left: Brand */}
+    <header className="fixed top-0 left-0 w-full z-50 bg-(--surface)/90 backdrop-blur-lg border-b border-(--border) shadow-sm transition-all duration-300">
+      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 md:px-6">
+        {/* Left: Brand with Logo */}
         <NavLink
           to="/"
-          className="flex items-center gap-2"
-          onClick={() => setOpen(false)}
+          className="flex items-center gap-3 group"
+          onClick={() => {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            setOpen(false);
+          }}
           aria-label="RuangOrtu"
         >
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-(--brand) text-(--brand-contrast) text-sm font-bold">
-            R
-          </span>
-          <span className="text-sm font-semibold text-(--foreground) sm:text-base">
-            RuangOrtu
-          </span>
+          {/* Placeholder for logo - replace with your image */}
+          <div className="relative">
+            <div className="w-11 h-11 rounded-2xl bg-(--brand) flex items-center justify-center overflow-hidden group-hover:scale-105 transition-transform duration-300 shadow-lg shadow-(--brand)/30">
+              <img 
+                src="/logo-placeholder.png" 
+                alt="RuangOrtu Logo" 
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  // Fallback if image doesn't exist
+                  e.currentTarget.style.display = 'none';
+                  e.currentTarget.parentElement!.innerHTML = '<span class="text-white font-bold text-xl">R</span>';
+                }}
+              />
+            </div>
+            <div className="absolute -top-1 -right-1 w-3 h-3 bg-(--accent-3) rounded-full animate-pulse" />
+          </div>
+          <div className="flex flex-col">
+            <span className="text-base md:text-lg font-bold text-(--text-1) group-hover:text-(--brand) transition-colors duration-300">
+              RuangOrtu
+            </span>
+            <span className="text-[10px] text-(--text-3) font-medium hidden sm:block">
+              Parenting Partner
+            </span>
+          </div>
         </NavLink>
 
-        {/* Center: Nav */}
-        <nav className="hidden md:flex items-center gap-6 absolute left-1/2 -translate-x-1/2">
-          <ul className="flex items-center gap-2">
+        {/* Center: Nav with enhanced styling */}
+        <nav className="hidden md:flex items-center gap-2 absolute left-1/2 -translate-x-1/2">
+          <ul className="flex items-center gap-1 bg-(--surface-2) rounded-full p-1.5 border-2 border-(--border) overflow-visible">
             {navItems.map((item) => (
               <li key={item.label} className="relative">
                 <NavLink
                   to={item.to}
+                  onClick={() => {
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                    setOpen(false);
+                  }}
                   className={({ isActive }) =>
                     [
-                      "group relative rounded-full px-3 py-1.5 text-sm flex items-center gap-1 transition-colors",
+                      "group relative rounded-full px-4 py-2.5 text-sm font-semibold flex items-center gap-2 transition-all duration-300",
                       isActive
-                        ? "bg-(--brand) text-(--brand-contrast)"
-                        : "text-(--muted) hover:text-(--foreground)",
+                        ? "text-(--brand-contrast)"
+                        : "text-(--text-2) hover:text-(--brand)",
                     ].join(" ")
                   }
                 >
                   {({ isActive }) => (
                     <>
-                      {item.icon}
-                      {item.label}
-                      {!isActive && (
-                        <span className="pointer-events-none absolute inset-x-2 -bottom-px h-px scale-x-0 bg-(--border) transition-transform group-hover:scale-x-100" />
-                      )}
-                      {isActive ? (
+                      <span
+                        className={`${
+                          isActive
+                            ? "text-white"
+                            : "text-(--text-2) group-hover:text-(--brand)"
+                        } transition-colors duration-300 flex items-center gap-2 z-10`}
+                      >
+                        <span className={isActive ? "text-white" : "text-(--text-2) group-hover:text-(--brand) transition-colors"}>
+                          {item.icon}
+                        </span>
+                        <span className="relative z-10">{item.label}</span>
+                      </span>
+                      {isActive && (
                         <motion.span
                           layoutId="nav-pill"
-                          className="absolute inset-0 -z-10 rounded-full bg-(--brand)"
+                          className="absolute inset-0 z-0 rounded-full bg-(--brand) shadow-lg shadow-(--brand)/30"
                           transition={{
                             type: "spring",
                             stiffness: 400,
                             damping: 30,
                           }}
                         />
-                      ) : null}
+                      )}
                     </>
                   )}
                 </NavLink>
@@ -170,24 +211,29 @@ export default function Header() {
         </nav>
 
         {/* Right: Auth */}
-        <div className="hidden md:flex items-center gap-2" key={user ? 'logged-in' : 'logged-out'}>
+        <div className="hidden md:flex items-center gap-3" key={user ? 'logged-in' : 'logged-out'}>
           <AuthSection />
         </div>
 
-        {/* Mobile menu toggle */}
+        {/* Mobile menu toggle with enhanced button */}
         <button
           type="button"
           aria-label="Toggle navigation"
           aria-expanded={open}
           aria-controls="mobile-nav"
           onClick={() => setOpen((v) => !v)}
-          className="inline-flex items-center justify-center rounded-md border border-(--border) bg-(--surface) p-2 text-(--foreground) md:hidden"
+          className="inline-flex items-center justify-center rounded-xl border-2 border-(--border) bg-(--surface-1) p-2.5 text-(--text-1) md:hidden hover:bg-(--brand-light)/20 hover:border-(--brand-light) transition-all duration-300"
         >
-          {open ? <X size={18} /> : <Menu size={18} />}
+          <motion.div
+            animate={{ rotate: open ? 180 : 0 }}
+            transition={{ duration: 0.3 }}
+          >
+            {open ? <X size={20} /> : <Menu size={20} />}
+          </motion.div>
         </button>
       </div>
 
-      {/* Mobile Panel */}
+      {/* Mobile Panel with enhanced design */}
       <AnimatePresence>
         {open && (
           <motion.div
@@ -195,33 +241,47 @@ export default function Header() {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.18, ease: "easeOut" }}
-            className="md:hidden overflow-hidden border-t border-(--border) bg-(--surface)"
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="md:hidden overflow-hidden border-t-2 border-(--border) bg-(--surface-1)"
           >
-            <ul className="space-y-1 px-4 py-3">
-              {navItems.map((item) => (
-                <li key={item.label}>
+            <ul className="space-y-1.5 px-4 py-4">
+              {navItems.map((item, index) => (
+                <motion.li 
+                  key={item.label}
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: index * 0.05 }}
+                >
                   <NavLink
                     to={item.to}
-                    onClick={() => setOpen(false)}
+                    onClick={() => {
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                      setOpen(false);
+                    }}
                     className={({ isActive }) =>
                       [
-                        "flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors",
+                        "flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition-all duration-300",
                         isActive
-                          ? "bg-(--brand) text-(--brand-contrast)"
-                          : "text-(--foreground)/80 hover:bg-(--bg)",
+                          ? "bg-(--brand) text-(--brand-contrast) shadow-lg shadow-(--brand)/30"
+                          : "text-(--text-2) hover:bg-(--brand-light)/20 hover:text-(--brand)",
                       ].join(" ")
                     }
                   >
                     {item.icon}
                     {item.label}
                   </NavLink>
-                </li>
+                </motion.li>
               ))}
-              <hr className="border-(--border)" />
-              <li className="flex justify-between px-1" key={user ? 'logged-in' : 'logged-out'}>
+              <hr className="border-(--border) my-3" />
+              <motion.li 
+                className="flex justify-between px-1" 
+                key={user ? 'logged-in' : 'logged-out'}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 }}
+              >
                 <MobileAuthSection />
-              </li>
+              </motion.li>
             </ul>
           </motion.div>
         )}

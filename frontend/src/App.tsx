@@ -11,37 +11,39 @@ import UserProfile from "./pages/user-profile";
 import PostDetail from "./pages/post-detail";
 import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoutes";
+import Footer from "./components/footer";
 
 export default function App() {
   return (
     <AuthProvider>
       <Header />
-      <Routes>
-        {/* public routes */}
-        <Route path="/" element={<Home />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/videos" element={<VideosPage />} />
-        <Route path="/videos/:id" element={<VideoDetailPage />} />
-        <Route path="/artikel" element={<ArtikelPage />} />
+      <main className="pt-[80px] min-h-screen bg-(--bg)">
+        <Routes>
+          {/* public routes */}
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/videos" element={<VideosPage />} />
+          <Route path="/videos/:id" element={<VideoDetailPage />} />
+          <Route path="/artikel" element={<ArtikelPage />} />
 
-        {/* protected routes */}
-        <Route
-          path="/profile"
-          element={
-            <ProtectedRoute>
-              <UserProfile />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/forum"
-          element={
-            <ProtectedRoute>
-              <ForumPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
+          {/* protected routes */}
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <UserProfile />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/forum"
+            element={
+              <ProtectedRoute>
+                <ForumPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
           path="/post/:id"
           element={
             <ProtectedRoute>
@@ -50,14 +52,16 @@ export default function App() {
           }
         />
         <Route
-          path="/jurnal"
-          element={
-            <ProtectedRoute>
-              <JurnalPage />
-            </ProtectedRoute>
-          }
-        />
-      </Routes>
+            path="/jurnal"
+            element={
+              <ProtectedRoute>
+                <JurnalPage />
+              </ProtectedRoute>
+            }
+          />
+        </Routes>
+      </main>
+      <Footer />
     </AuthProvider>
   );
 }
