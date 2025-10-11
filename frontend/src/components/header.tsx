@@ -6,7 +6,7 @@ import {
   Play,
   BookText,
   MessageSquare,
-  BarChart2
+  BarChart2,
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -56,8 +56,21 @@ export default function Header() {
             ].join(" ")
           }
         >
-          <div className="w-7 h-7 rounded-full bg-(--brand) text-(--brand-contrast) flex items-center justify-center font-bold text-xs group-hover:scale-110 transition-transform duration-300">
-            {user.username.charAt(0).toUpperCase()}
+          <div className="w-7 h-7 rounded-full bg-(--brand) text-(--brand-contrast) flex items-center justify-center font-bold text-xs overflow-hidden group-hover:scale-110 transition-transform duration-300">
+            {user.picture ? (
+              <img
+                src={user.picture}
+                alt={user.username}
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  const target = e.target as HTMLImageElement;
+                  target.onerror = null;
+                  target.src = "";
+                }}
+              />
+            ) : (
+              user.username.charAt(0).toUpperCase()
+            )}
           </div>
           <span className="hidden sm:inline">{user.username}</span>
         </NavLink>
@@ -134,14 +147,15 @@ export default function Header() {
           {/* Placeholder for logo - replace with your image */}
           <div className="relative">
             <div className="w-11 h-11 rounded-2xl bg-(--brand) flex items-center justify-center overflow-hidden group-hover:scale-105 transition-transform duration-300 shadow-lg shadow-(--brand)/30">
-              <img 
-                src="/logo-placeholder.png" 
-                alt="RuangOrtu Logo" 
+              <img
+                src="/logo-placeholder.png"
+                alt="RuangOrtu Logo"
                 className="w-full h-full object-cover"
                 onError={(e) => {
                   // Fallback if image doesn't exist
-                  e.currentTarget.style.display = 'none';
-                  e.currentTarget.parentElement!.innerHTML = '<span class="text-white font-bold text-xl">R</span>';
+                  e.currentTarget.style.display = "none";
+                  e.currentTarget.parentElement!.innerHTML =
+                    '<span class="text-white font-bold text-xl">R</span>';
                 }}
               />
             </div>
@@ -186,7 +200,13 @@ export default function Header() {
                             : "text-(--text-2) group-hover:text-(--brand)"
                         } transition-colors duration-300 flex items-center gap-2 z-10`}
                       >
-                        <span className={isActive ? "text-white" : "text-(--text-2) group-hover:text-(--brand) transition-colors"}>
+                        <span
+                          className={
+                            isActive
+                              ? "text-white"
+                              : "text-(--text-2) group-hover:text-(--brand) transition-colors"
+                          }
+                        >
                           {item.icon}
                         </span>
                         <span className="relative z-10">{item.label}</span>
@@ -211,7 +231,10 @@ export default function Header() {
         </nav>
 
         {/* Right: Auth */}
-        <div className="hidden md:flex items-center gap-3" key={user ? 'logged-in' : 'logged-out'}>
+        <div
+          className="hidden md:flex items-center gap-3"
+          key={user ? "logged-in" : "logged-out"}
+        >
           <AuthSection />
         </div>
 
@@ -246,7 +269,7 @@ export default function Header() {
           >
             <ul className="space-y-1.5 px-4 py-4">
               {navItems.map((item, index) => (
-                <motion.li 
+                <motion.li
                   key={item.label}
                   initial={{ opacity: 0, x: -10 }}
                   animate={{ opacity: 1, x: 0 }}
@@ -273,9 +296,9 @@ export default function Header() {
                 </motion.li>
               ))}
               <hr className="border-(--border) my-3" />
-              <motion.li 
-                className="flex justify-between px-1" 
-                key={user ? 'logged-in' : 'logged-out'}
+              <motion.li
+                className="flex justify-between px-1"
+                key={user ? "logged-in" : "logged-out"}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 }}

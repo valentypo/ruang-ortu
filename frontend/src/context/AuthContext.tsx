@@ -6,6 +6,7 @@ interface User {
   _id: string;
   email: string;
   username: string;
+  picture: string;
   googleId: string;
 }
 
@@ -77,11 +78,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     [user, token, loading]
   );
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
 export const useAuth = () => useContext(AuthContext);
