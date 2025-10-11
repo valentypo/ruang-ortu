@@ -6,7 +6,7 @@ const postSchema = new mongoose.Schema({
   likes: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
   createdAt: { type: Date, default: Date.now },
   comments: [{ type: mongoose.Schema.Types.ObjectId, ref: "Comment" }],
-  images: [{ type: String }],
+  images: { type: String },
 });
 
 export default mongoose.model("Post", postSchema);

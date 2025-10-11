@@ -7,7 +7,7 @@ export default function Home() {
     {
       id: "videos",
       title: "Video Edukasi",
-      description: "Video parenting 1–3 menit yang praktis dan mudah dipahami",
+      description: "Video parenting 1-3 menit yang praktis dan mudah dipahami",
       icon: <PlayCircle size={20} />,
     },
     {
@@ -43,7 +43,8 @@ export default function Home() {
           Selamat Datang di RuangOrtu
         </h1>
         <p className="mx-auto mt-3 max-w-2xl text-balance text-sm leading-relaxed text-(--muted) sm:text-base">
-          Platform edukasi parenting untuk membantu Anda mengasuh anak dengan cara yang ilmiah dan praktis
+          Platform edukasi parenting untuk membantu Anda mengasuh anak dengan
+          cara yang ilmiah dan praktis
         </p>
       </motion.section>
 
@@ -61,7 +62,13 @@ export default function Home() {
         }}
       >
         {features.map((f) => (
-          <FeatureCard key={f.id} id={f.id} title={f.title} description={f.description} icon={f.icon} />
+          <FeatureCard
+            key={f.id}
+            id={f.id}
+            title={f.title}
+            description={f.description}
+            icon={f.icon}
+          />
         ))}
       </motion.section>
     </main>

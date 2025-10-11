@@ -1,25 +1,33 @@
 import Post from "../models/Post.js";
 import cloudinary from "../config/cloudinary.js";
 import User from "../models/User.js";
+import Comment from "../models/Comment.js";
+
+const uploadToCloudinary = (fileBuffer) => {
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      { folder: "forum_posts" },
+      (error, result) => {
+        if (error) return reject(error);
+        resolve(result.secure_url);
+      }
+    );
+    stream.end(fileBuffer);
+  });
+};
 
 export const createNewPost = async (req, res) => {
   try {
-    let imageUrls = [];
-    if (req.files && req.files.length > 0) {
-      const uploadPromises = req.files.map((file) =>
-        cloudinary.uploader.upload(file.path, {
-          folder: "forum_posts",
-        })
-      );
+    let imageUrl = "";
 
-      const uploadResults = await Promise.all(uploadPromises);
-      imageUrls = uploadResults.map((result) => result.secure_url);
+    if (req.file) {
+      imageUrl = await uploadToCloudinary(req.file.buffer);
     }
 
     const post = new Post({
       userId: req.user._id,
       content: req.body.content,
-      images: imageUrls,
+      images: imageUrl,
       likes: [],
       createdAt: new Date(),
       comment: [],
@@ -27,12 +35,9 @@ export const createNewPost = async (req, res) => {
 
     await post.save();
 
-    res.status(201).json({
-      message: "Post created successfully",
-      post,
-    });
+    res.status(201).json({ message: "Post created successfully", post });
   } catch (error) {
-    console.error("Error creating new post:", error.message);
+    console.error("Error creating new post:", error);
     res
       .status(500)
       .json({ message: "Error in creating post", error: error.message });
@@ -59,6 +64,7 @@ export const getAllPost = async (req, res) => {
 export const deletePost = async (req, res) => {
   try {
     await Post.findByIdAndDelete(req.params.id);
+    await Comment.deleteMany({ postId: req.params.id });
     res.json({ message: "Post deleted successfully" });
   } catch (error) {
     console.log("error in deleting post");

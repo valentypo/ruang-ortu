@@ -73,6 +73,15 @@ export const PostCard = ({
       </div>
 
       {/* Post Content */}
+      {post.images && (
+        <div className="relative z-10 mt-2 rounded-xl overflow-hidden border border-(--border)">
+          <img
+            src={post.images}
+            alt="Post image"
+            className="w-full max-w-full max-h-[500px] object-contain rounded-xl"
+          />
+        </div>
+      )}
       <div className="relative z-10">
         <p className="text-(--text-2) leading-relaxed text-sm md:text-base break-words">
           {post.content}

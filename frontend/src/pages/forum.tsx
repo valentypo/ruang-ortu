@@ -11,10 +11,14 @@ export default function ForumPage() {
   const [posts, setPosts] = useState<any[]>([]);
   const [user, setUser] = useState<any>(null);
   const [likedPosts, setLikedPosts] = useState<string[]>([]);
-  const [showComments, setShowComments] = useState<{ [key: string]: boolean }>({});
+  const [showComments, setShowComments] = useState<{ [key: string]: boolean }>(
+    {}
+  );
   const [comments, setComments] = useState<{ [key: string]: any[] }>({});
   const [newComment, setNewComment] = useState<{ [key: string]: string }>({});
-  const [commentsCount, setCommentsCount] = useState<{ [key: string]: number }>({});
+  const [commentsCount, setCommentsCount] = useState<{ [key: string]: number }>(
+    {}
+  );
 
   const fetchData = async () => {
     try {
@@ -27,7 +31,7 @@ export default function ForumPage() {
       setUser(fetchedUser);
       setPosts(postRes.data.posts);
       setLikedPosts(fetchedUser.likedPosts || []);
-      
+
       // Fetch comments count for all posts
       const counts: { [key: string]: number } = {};
       for (const post of postRes.data.posts) {
@@ -50,11 +54,19 @@ export default function ForumPage() {
 
   const handleCreatePost = async (content: string, image: File | null) => {
     try {
-      await api.post(
-        `${backendURL}/api/post/`,
-        { content },
-        { withCredentials: true }
-      );
+      const formData = new FormData();
+      formData.append("content", content);
+      if (image) {
+        formData.append("image", image);
+      }
+
+      await api.post(`${backendURL}/api/post/`, formData, {
+        withCredentials: true,
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
+
       await fetchData();
     } catch (err) {
       console.log("Error creating post", err);
@@ -111,11 +123,15 @@ export default function ForumPage() {
     try {
       const res = await api.get(`${backendURL}/api/comment/${postId}`);
       // Sort comments by createdAt
-      const sortedComments = res.data.comments.sort((a: any, b: any) => 
-        new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+      const sortedComments = res.data.comments.sort(
+        (a: any, b: any) =>
+          new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
       );
       setComments((prev) => ({ ...prev, [postId]: sortedComments }));
-      setCommentsCount((prev) => ({ ...prev, [postId]: sortedComments.length }));
+      setCommentsCount((prev) => ({
+        ...prev,
+        [postId]: sortedComments.length,
+      }));
     } catch (err) {
       console.log("Error fetching comments", err);
     }
