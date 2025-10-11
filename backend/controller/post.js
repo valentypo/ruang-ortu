@@ -61,6 +61,19 @@ export const getAllPost = async (req, res) => {
   }
 };
 
+export const getPostById = async (req, res) => {
+  try {
+    const post = await Post.findById(req.params.id);
+    res.status(200).json({
+      message: "Fetching post successful",
+      post: post,
+    });
+  } catch (error) {
+    console.log("Error in getting post by id", error);
+    res.status(500).json({ message: "Error in getting post by id" });
+  }
+};
+
 export const deletePost = async (req, res) => {
   try {
     await Post.findByIdAndDelete(req.params.id);

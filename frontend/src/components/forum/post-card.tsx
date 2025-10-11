@@ -1,6 +1,9 @@
-import { Heart, MessageSquare, Trash2 } from "lucide-react";
+import { Heart, MessageSquare, MoreVertical } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useState } from "react";
 import { CommentSection } from "./comment-section";
+import { ConfirmDialog } from "../confirm-dialog";
+import { Link } from "react-router-dom";
 
 interface PostCardProps {
   post: any;
@@ -23,7 +26,7 @@ export const PostCard = ({
   user,
   isLiked,
   showComments,
-  comments,
+  //comments,
   commentsCount,
   newComment,
   onLike,
@@ -31,8 +34,11 @@ export const PostCard = ({
   onToggleComments,
   onCommentChange,
   onAddComment,
-  onDeleteComment,
-}: PostCardProps) => {
+}: //onDeleteComment,
+PostCardProps) => {
+  const [showMenu, setShowMenu] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+
   return (
     <motion.article
       layout
@@ -40,14 +46,11 @@ export const PostCard = ({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
       transition={{ duration: 0.35 }}
-      className="relative bg-(--surface-1) border-2 border-(--border) rounded-2xl md:rounded-3xl p-4 md:p-6 shadow-md hover:shadow-xl hover:border-(--brand-light) transition-all space-y-4 overflow-hidden"
+      className="relative bg-(--surface-1) border-2 border-(--border) rounded-2xl md:rounded-3xl p-4 md:p-6 shadow-md hover:shadow-xl hover:border-(--brand-light) transition-all space-y-4 overflow-visible"
     >
-      {/* Decorative elements */}
-      <div className="absolute top-0 right-0 w-20 md:w-24 h-20 md:h-24 bg-(--brand-light) opacity-20 blur-2xl rounded-full pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-24 md:w-32 h-24 md:h-32 bg-(--accent-2) opacity-10 blur-3xl rounded-full pointer-events-none" />
-
-      {/* User Info + Delete */}
-      <div className="flex justify-between items-start relative z-10 gap-3">
+      <Link to={`/post/${post._id}`} className="absolute inset-0 z-10" />
+      {/* User Info + Menu */}
+      <div className="flex justify-between items-start relative z-15 gap-3">
         <div className="flex items-center gap-2 md:gap-3 min-w-0 flex-1">
           <div className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-(--brand) flex items-center justify-center text-(--brand-contrast) font-bold text-xs md:text-sm shadow-lg flex-shrink-0">
             {(post.userId?.username || "U").charAt(0).toUpperCase()}
@@ -56,25 +59,62 @@ export const PostCard = ({
             <p className="font-bold text-(--text-1) text-base md:text-lg truncate">
               {post.userId?.username || "Unknown"}
             </p>
-            <p className="text-xs text-(--text-3)">Berbagi pengalaman</p>
+            {post.createdAt && (
+              <p className="text-xs text-(--text-3)">
+                {new Date(post.createdAt).toLocaleString("id-ID", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  hour12: false,
+                })}{" "}
+                WIB
+              </p>
+            )}
           </div>
         </div>
+
         {user && user._id === post.userId?._id && (
-          <motion.button
-            whileHover={{ rotate: 10, scale: 1.1 }}
-            whileTap={{ scale: 0.9 }}
-            onClick={onDelete}
-            className="text-(--text-3) hover:text-red-500 transition-colors p-2 hover:bg-red-50 rounded-full flex-shrink-0"
-            aria-label="Hapus postingan"
-          >
-            <Trash2 size={16} className="md:w-[18px] md:h-[18px]" />
-          </motion.button>
+          <div className="relative">
+            <motion.button
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
+              onClick={() => setShowMenu(!showMenu)}
+              className="text-(--text-3) p-2 rounded-full hover:bg-(--hover-bg) transition-colors"
+            >
+              <MoreVertical size={16} />
+            </motion.button>
+
+            <AnimatePresence>
+              {showMenu && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10, scale: 0.8 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -10, scale: 0.8 }}
+                  transition={{ duration: 0.2 }}
+                  className="absolute right-0 top-full mt-2 bg-white border border-(--border) rounded-xl shadow-lg z-50
+                     w-32 sm:w-36"
+                >
+                  <button
+                    onClick={() => {
+                      setShowDeleteDialog(true);
+                      setShowMenu(false);
+                    }}
+                    className="w-full px-3 sm:px-4 py-2 sm:py-3 text-(--text-1) hover:bg-red-50 hover:text-red-500 rounded-xl text-left font-semibold transition-colors whitespace-nowrap text-sm sm:text-base"
+                  >
+                    Delete Post
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         )}
       </div>
 
-      {/* Post Content */}
+      {/* Post Image */}
       {post.images && (
-        <div className="relative z-10 mt-2 rounded-xl overflow-hidden border border-(--border)">
+        <div className="relative mt-2 rounded-xl overflow-hidden border border-(--border)">
           <img
             src={post.images}
             alt="Post image"
@@ -82,6 +122,8 @@ export const PostCard = ({
           />
         </div>
       )}
+
+      {/* Post Content */}
       <div className="relative z-10">
         <p className="text-(--text-2) leading-relaxed text-sm md:text-base break-words">
           {post.content}
@@ -89,7 +131,7 @@ export const PostCard = ({
       </div>
 
       {/* Like + Comment Buttons */}
-      <div className="flex flex-wrap items-center gap-3 md:gap-6 border-t-2 border-(--border) pt-4 text-xs md:text-sm relative z-10">
+      <div className="flex flex-wrap items-center gap-3 md:gap-6 border-t-2 border-(--border) pt-4 text-xs md:text-sm relative z-20">
         <motion.button
           whileTap={{ scale: 0.9 }}
           whileHover={{ scale: 1.05 }}
@@ -123,15 +165,27 @@ export const PostCard = ({
       <AnimatePresence initial={false}>
         {showComments && (
           <CommentSection
-            comments={comments}
-            user={user}
+            // comments={comments}
+            // user={user}
             newComment={newComment}
             onCommentChange={onCommentChange}
             onAddComment={onAddComment}
-            onDeleteComment={onDeleteComment}
+            //onDeleteComment={onDeleteComment}
           />
         )}
       </AnimatePresence>
+
+      {/* Confirm Dialog */}
+      <ConfirmDialog
+        open={showDeleteDialog}
+        onCancel={() => setShowDeleteDialog(false)}
+        onConfirm={() => {
+          onDelete();
+          setShowDeleteDialog(false);
+        }}
+        title="Delete Post"
+        message="Apakah kamu yakin ingin menghapus post ini?"
+      />
     </motion.article>
   );
 };

@@ -1,32 +1,27 @@
-import { Send, Trash2 } from "lucide-react";
+import { Send } from "lucide-react";
 import { motion } from "framer-motion";
 
 interface CommentSectionProps {
-  comments: any[];
-  user: any;
   newComment: string;
   onCommentChange: (value: string) => void;
   onAddComment: () => void;
-  onDeleteComment: (commentId: string) => void;
 }
 
 export const CommentSection = ({
-  comments,
-  user,
   newComment,
   onCommentChange,
   onAddComment,
-  onDeleteComment,
 }: CommentSectionProps) => {
   return (
     <motion.div
-      initial={{ height: 0, opacity: 0 }}
-      animate={{ height: "auto", opacity: 1 }}
-      exit={{ height: 0, opacity: 0 }}
-      transition={{ duration: 0.3 }}
+      initial={{ opacity: 0, scaleY: 0 }}
+      animate={{ opacity: 1, scaleY: 1 }}
+      exit={{ opacity: 0, scaleY: 0 }}
+      transition={{ duration: 0.3, ease: "easeOut" }}
+      style={{ transformOrigin: "top" }}
       className="space-y-3 border-t-2 border-(--border) pt-4 relative z-10"
     >
-      {comments.map((c: any) => (
+      {/* {comments.map((c: any) => (
         <motion.div
           key={c._id}
           layout
@@ -57,7 +52,7 @@ export const CommentSection = ({
             </motion.button>
           )}
         </motion.div>
-      ))}
+      ))} */}
 
       {/* Add Comment */}
       <div className="flex items-center gap-2 mt-3">
@@ -67,7 +62,7 @@ export const CommentSection = ({
           value={newComment}
           onChange={(e) => onCommentChange(e.target.value)}
           onKeyPress={(e) => {
-            if (e.key === 'Enter') {
+            if (e.key === "Enter") {
               onAddComment();
             }
           }}

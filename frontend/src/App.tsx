@@ -8,6 +8,7 @@ import ForumPage from "./pages/forum";
 import JurnalPage from "./pages/jurnal";
 import LoginPage from "./pages/login";
 import UserProfile from "./pages/user-profile";
+import PostDetail from "./pages/post-detail";
 import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoutes";
 
@@ -37,6 +38,14 @@ export default function App() {
           element={
             <ProtectedRoute>
               <ForumPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/post/:id"
+          element={
+            <ProtectedRoute>
+              <PostDetail />
             </ProtectedRoute>
           }
         />
