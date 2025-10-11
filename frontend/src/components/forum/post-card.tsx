@@ -4,6 +4,8 @@ import { useState } from "react";
 import { CommentSection } from "./comment-section";
 import { ConfirmDialog } from "../confirm-dialog";
 import { Link } from "react-router-dom";
+import { formatDistanceToNow } from "date-fns";
+import { id } from "date-fns/locale";
 
 interface PostCardProps {
   post: any;
@@ -38,6 +40,7 @@ export const PostCard = ({
 PostCardProps) => {
   const [showMenu, setShowMenu] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [imgError, setImgError] = useState(false);
 
   return (
     <motion.article
@@ -52,9 +55,21 @@ PostCardProps) => {
       {/* User Info + Menu */}
       <div className="flex justify-between items-start relative z-15 gap-3">
         <div className="flex items-center gap-2 md:gap-3 min-w-0 flex-1">
-          <div className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-(--brand) flex items-center justify-center text-(--brand-contrast) font-bold text-xs md:text-sm shadow-lg flex-shrink-0">
-            {(post.userId?.username || "U").charAt(0).toUpperCase()}
+          <div className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-(--brand) overflow-hidden relative flex-shrink-0">
+            {!imgError && post.userId?.picture ? (
+              <img
+                src={post.userId?.picture}
+                alt={post.userId?.username}
+                className="absolute inset-0 w-full h-full object-cover"
+                onError={() => setImgError(true)}
+              />
+            ) : (
+              <span className="flex items-center justify-center w-full h-full text-(--brand-contrast) font-bold text-xs md:text-sm">
+                {(post.userId?.username || "U").charAt(0).toUpperCase()}
+              </span>
+            )}
           </div>
+
           <div className="min-w-0 flex-1">
             <p className="font-bold text-(--text-1) text-base md:text-lg truncate">
               {post.userId?.username || "Unknown"}
@@ -68,8 +83,13 @@ PostCardProps) => {
                   hour: "2-digit",
                   minute: "2-digit",
                   hour12: false,
-                })}{" "}
-                WIB
+                })}
+                {"  "}
+                WIB |{"  "}
+                {formatDistanceToNow(new Date(post.createdAt), {
+                  addSuffix: true,
+                  locale: id,
+                })}
               </p>
             )}
           </div>

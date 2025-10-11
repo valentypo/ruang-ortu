@@ -86,18 +86,17 @@ export default function ForumPage() {
     );
 
     setPosts((prevPosts) =>
-      prevPosts.map((p) =>
-        p._id === postId
-          ? {
-              ...p,
-              likes: isLiked
-                ? p.likes.filter(
-                    (id: string) => String(id) !== String(user._id)
-                  )
-                : [...p.likes, user._id],
-            }
-          : p
-      )
+      prevPosts.map((p) => {
+        if (p._id !== postId) return p;
+
+        const updatedLikes = isLiked
+          ? p.likes.filter(
+              (like: any) => String(like._id || like) !== String(user._id)
+            )
+          : [...p.likes, { _id: user._id }];
+
+        return { ...p, likes: updatedLikes };
+      })
     );
 
     try {
@@ -181,6 +180,7 @@ export default function ForumPage() {
         {posts.map((post) => {
           const isLiked = likedPosts.includes(post._id);
           const postComments = comments[post._id] || [];
+          console.log(isLiked);
 
           return (
             <PostCard

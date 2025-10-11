@@ -47,26 +47,41 @@ export const createNewPost = async (req, res) => {
 export const getAllPost = async (req, res) => {
   try {
     const posts = await Post.find()
-      .populate("userId", "username email")
-      .populate("likes", "_id")
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 })
+      .populate("userId", "username picture")
+      .populate({
+        path: "comments",
+        populate: { path: "userId", select: "username picture" },
+      })
+      .populate("likes", "_id");
 
     res.status(200).json({
       message: "Fetching all posts successful",
       posts,
     });
   } catch (error) {
-    console.log("error in fetching all posts", error);
+    console.log("Error in fetching all posts", error);
     res.status(500).json({ message: "Error in getting all posts" });
   }
 };
 
 export const getPostById = async (req, res) => {
   try {
-    const post = await Post.findById(req.params.id);
+    const post = await Post.findById(req.params.id)
+      .populate("userId", "username picture")
+      .populate({
+        path: "comments",
+        populate: { path: "userId", select: "username picture" },
+      })
+      .populate("likes", "_id");
+
+    if (!post) {
+      return res.status(404).json({ message: "Post not found" });
+    }
+
     res.status(200).json({
       message: "Fetching post successful",
-      post: post,
+      post,
     });
   } catch (error) {
     console.log("Error in getting post by id", error);
