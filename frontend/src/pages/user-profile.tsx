@@ -50,7 +50,11 @@ export default function UserProfilePage() {
 
   const handleLogoutConfirm = async () => {
     try {
-      await api.post(`${backendURL}/api/auth/logout`, {}, { withCredentials: true });
+      await api.post(
+        `${backendURL}/api/auth/logout`,
+        {},
+        { withCredentials: true }
+      );
       logout();
       localStorage.removeItem("accessToken");
       setUser(null);

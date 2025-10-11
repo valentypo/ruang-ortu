@@ -8,6 +8,7 @@ const backendURL = import.meta.env.VITE_BACKEND_URL;
 export default function ForumPage() {
   const [posts, setPosts] = useState<any[]>([]);
   const [user, setUser] = useState<any>(null);
+  const [likedPosts, setLikedPosts] = useState<string[]>([]);
   const [newPost, setNewPost] = useState("");
   const [showComments, setShowComments] = useState<{ [key: string]: boolean }>(
     {}
@@ -15,48 +16,27 @@ export default function ForumPage() {
   const [comments, setComments] = useState<{ [key: string]: any[] }>({});
   const [newComment, setNewComment] = useState<{ [key: string]: string }>({});
 
-  // Fetch user
-  useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        const res = await api.get(`${backendURL}/api/auth/profile`, {
-          withCredentials: true,
-        });
-        setUser(res.data);
-      } catch {
-        console.log("User not logged in");
-      }
-    };
-    fetchUser();
-  }, []);
-
-  // Fetch posts
-  const fetchPosts = async () => {
+  // Fetch both user n posts
+  const fetchData = async () => {
     try {
-      const res = await api.get(`${backendURL}/api/post/all`);
-      setPosts(res.data.posts);
+      const [userRes, postRes] = await Promise.all([
+        api.get(`${backendURL}/api/auth/profile`, { withCredentials: true }),
+        api.get(`${backendURL}/api/post/all`),
+      ]);
+
+      const fetchedUser = userRes.data.user;
+      setUser(fetchedUser);
+      setPosts(postRes.data.posts);
+      setLikedPosts(fetchedUser.likedPosts || []);
     } catch (err) {
-      console.log("Error fetching posts", err);
+      console.log("Error fetching data", err);
     }
   };
 
   useEffect(() => {
-    fetchPosts();
+    fetchData();
   }, []);
 
-  // Fetch comments for a post
-  const fetchComments = async (postId: string) => {
-    try {
-      const res = await api.get(`${backendURL}/api/comment/${postId}`);
-      setComments((prev) => ({ ...prev, [postId]: res.data.comments }));
-
-      console.log(res.data.comments);
-    } catch (err) {
-      console.log("Error fetching comments", err);
-    }
-  };
-
-  // Create post
   const handleCreatePost = async () => {
     if (!newPost.trim()) return;
     try {
@@ -66,85 +46,64 @@ export default function ForumPage() {
         { withCredentials: true }
       );
       setNewPost("");
-      fetchPosts();
+      await fetchData();
     } catch (err) {
       console.log("Error creating post", err);
     }
   };
 
-  // like unlike post
   const handleLike = async (postId: string) => {
+    if (!user) return;
+
+    const isLiked = likedPosts.includes(postId);
+    const endpoint = isLiked
+      ? `${backendURL}/api/post/${postId}/unlike`
+      : `${backendURL}/api/post/${postId}/like`;
+
+    setLikedPosts((prev) =>
+      isLiked ? prev.filter((id) => id !== postId) : [...prev, postId]
+    );
+
+    setPosts((prevPosts) =>
+      prevPosts.map((p) =>
+        p._id === postId
+          ? {
+              ...p,
+              likes: isLiked
+                ? p.likes.filter(
+                    (id: string) => String(id) !== String(user._id)
+                  )
+                : [...p.likes, user._id],
+            }
+          : p
+      )
+    );
+
     try {
-      const targetPost = posts.find((p) => p._id === postId);
-      if (!targetPost || !user) return;
-
-      const isLiked = targetPost.likes.includes(user._id);
-      const endpoint = isLiked
-        ? `${backendURL}/api/post/${postId}/unlike`
-        : `${backendURL}/api/post/${postId}/like`;
-
-      setPosts((prev) =>
-        prev.map((p) => {
-          if (p._id === postId) {
-            const updatedLikes = isLiked
-              ? p.likes.filter((id: string) => id !== user._id)
-              : [...p.likes, user._id];
-            return { ...p, likes: updatedLikes };
-          }
-          return p;
-        })
-      );
-
       await api.post(endpoint, {}, { withCredentials: true });
     } catch (err) {
       console.log("Error liking/unliking post", err);
+      await fetchData();
     }
   };
 
-  // Delete post
   const handleDeletePost = async (postId: string) => {
     try {
       await api.delete(`${backendURL}/api/post/${postId}`, {
         withCredentials: true,
       });
-      fetchPosts();
+      await fetchData();
     } catch (err) {
       console.log("Error deleting post", err);
     }
   };
 
-  // Add comment
-  const handleAddComment = async (postId: string) => {
-    if (!newComment[postId]?.trim()) return;
+  const fetchComments = async (postId: string) => {
     try {
-      const res = await api.post(
-        `${backendURL}/api/comment/${postId}`,
-        { content: newComment[postId] },
-        { withCredentials: true }
-      );
-
-      setComments((prev) => ({
-        ...prev,
-        [postId]: [...(prev[postId] || []), res.data.comment],
-      }));
-      setNewComment((prev) => ({ ...prev, [postId]: "" }));
+      const res = await api.get(`${backendURL}/api/comment/${postId}`);
+      setComments((prev) => ({ ...prev, [postId]: res.data.comments }));
     } catch (err) {
-      console.log("Error adding comment", err);
-    }
-  };
-
-  // Delete comment
-  const handleDeleteComment = async (postId: string, commentId: string) => {
-    try {
-      await api.delete(`${backendURL}/api/comment/${commentId}`, {
-        withCredentials: true,
-      });
-      setComments((prev) => ({
-        ...prev,
-        [postId]: prev[postId].filter((c) => c._id !== commentId),
-      }));
-    } catch (err) {
-      console.log("Error deleting comment", err);
+      console.log("Error fetching comments", err);
     }
   };
 
@@ -153,8 +112,35 @@ export default function ForumPage() {
     if (!showComments[postId]) await fetchComments(postId);
   };
 
+  const handleAddComment = async (postId: string) => {
+    if (!newComment[postId]?.trim()) return;
+    try {
+      await api.post(
+        `${backendURL}/api/comment/${postId}`,
+        { content: newComment[postId] },
+        { withCredentials: true }
+      );
+      setNewComment((prev) => ({ ...prev, [postId]: "" }));
+      await fetchComments(postId);
+    } catch (err) {
+      console.log("Error adding comment", err);
+    }
+  };
+
+  const handleDeleteComment = async (postId: string, commentId: string) => {
+    try {
+      await api.delete(`${backendURL}/api/comment/${commentId}`, {
+        withCredentials: true,
+      });
+      await fetchComments(postId);
+    } catch (err) {
+      console.log("Error deleting comment", err);
+    }
+  };
+
   return (
     <div className="max-w-2xl mx-auto p-4 space-y-6">
+      {/* Create Post */}
       <div className="bg-white p-4 rounded-xl shadow">
         <textarea
           className="w-full border rounded p-2 resize-none"
@@ -169,7 +155,7 @@ export default function ForumPage() {
 
       {/* Posts */}
       {posts.map((post) => {
-        const isLiked = post.likes?.includes(user?._id);
+        const isLiked = likedPosts.includes(post._id);
         const postComments = comments[post._id] || [];
 
         return (
@@ -203,7 +189,8 @@ export default function ForumPage() {
                 onClick={() => toggleComments(post._id)}
                 className="flex items-center gap-1"
               >
-                <MessageSquare /> <span>{postComments.length}</span>
+                <MessageSquare />
+                <span>{postComments.length}</span>
               </button>
             </div>
 
