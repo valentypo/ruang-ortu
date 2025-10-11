@@ -4,6 +4,7 @@ import { SearchBar } from "../components/search-bar";
 import { SmartPagination } from "../components/smart-pagination";
 import api from "../../api/api";
 import { ArticleCard } from "../components/articles/article-card";
+import { PageHeader } from "../components/page-header";
 
 const ArticlesPage = () => {
   const [articles, setArticles] = useState<any[]>([]);
@@ -102,14 +103,10 @@ const ArticlesPage = () => {
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
       {/* Header */}
-      <div className="mb-6 text-center md:text-left">
-        <h1 className="text-3xl font-bold text-(--foreground) mb-2">
-          Artikel Parenting
-        </h1>
-        <p className="text-(--muted)">
-          Bacaan singkat dan informatif seputar tumbuh kembang anak
-        </p>
-      </div>
+      <PageHeader
+        title="Artikel Parenting"
+        subtitle="Bacaan singkat dan informatif seputar tumbuh kembang anak"
+      />
 
       {/* Search */}
       <form

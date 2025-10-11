@@ -4,6 +4,7 @@ import { VideoCard } from "../components/videos/video-card";
 import { SearchBar } from "../components/search-bar";
 import api from "../../api/api";
 import { SmartPagination } from "../components/smart-pagination";
+import { PageHeader } from "../components/page-header";
 
 const VideosPage = () => {
   const [videos, setVideos] = useState<any[]>([]);
@@ -98,14 +99,10 @@ useEffect(() => {
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
       {/* Header */}
-      <div className="mb-6 text-center md:text-left">
-        <h1 className="text-3xl font-bold text-(--foreground) mb-2">
-          Video Edukasi
-        </h1>
-        <p className="text-(--muted)">
-          Pelajari parenting dengan video singkat dan praktis
-        </p>
-      </div>
+      <PageHeader
+        title="Video Edukasi"
+        subtitle="Pelajari parenting dengan video singkat dan praktis"
+      />
 
       {/* Search Bar */}
       <form

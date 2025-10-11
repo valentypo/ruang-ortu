@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
-import { MoreVertical, Heart, MessageSquare, Trash2, Send } from "lucide-react";
-import { Button } from "../components/ui/button";
+import { AnimatePresence } from "framer-motion";
+import { PageHeader } from "../components/page-header";
 import api from "../../api/api";
+import { CreatePostCard } from "../components/forum/create-post-card";
+import { PostCard } from "../components/forum/post-card";
 
 const backendURL = import.meta.env.VITE_BACKEND_URL;
 
@@ -9,14 +11,11 @@ export default function ForumPage() {
   const [posts, setPosts] = useState<any[]>([]);
   const [user, setUser] = useState<any>(null);
   const [likedPosts, setLikedPosts] = useState<string[]>([]);
-  const [newPost, setNewPost] = useState("");
-  const [showComments, setShowComments] = useState<{ [key: string]: boolean }>(
-    {}
-  );
+  const [showComments, setShowComments] = useState<{ [key: string]: boolean }>({});
   const [comments, setComments] = useState<{ [key: string]: any[] }>({});
   const [newComment, setNewComment] = useState<{ [key: string]: string }>({});
+  const [commentsCount, setCommentsCount] = useState<{ [key: string]: number }>({});
 
-  // Fetch both user n posts
   const fetchData = async () => {
     try {
       const [userRes, postRes] = await Promise.all([
@@ -28,6 +27,18 @@ export default function ForumPage() {
       setUser(fetchedUser);
       setPosts(postRes.data.posts);
       setLikedPosts(fetchedUser.likedPosts || []);
+      
+      // Fetch comments count for all posts
+      const counts: { [key: string]: number } = {};
+      for (const post of postRes.data.posts) {
+        try {
+          const res = await api.get(`${backendURL}/api/comment/${post._id}`);
+          counts[post._id] = res.data.comments.length;
+        } catch (err) {
+          counts[post._id] = 0;
+        }
+      }
+      setCommentsCount(counts);
     } catch (err) {
       console.log("Error fetching data", err);
     }
@@ -37,15 +48,13 @@ export default function ForumPage() {
     fetchData();
   }, []);
 
-  const handleCreatePost = async () => {
-    if (!newPost.trim()) return;
+  const handleCreatePost = async (content: string, image: File | null) => {
     try {
       await api.post(
         `${backendURL}/api/post/`,
-        { content: newPost },
+        { content },
         { withCredentials: true }
       );
-      setNewPost("");
       await fetchData();
     } catch (err) {
       console.log("Error creating post", err);
@@ -101,7 +110,12 @@ export default function ForumPage() {
   const fetchComments = async (postId: string) => {
     try {
       const res = await api.get(`${backendURL}/api/comment/${postId}`);
-      setComments((prev) => ({ ...prev, [postId]: res.data.comments }));
+      // Sort comments by createdAt
+      const sortedComments = res.data.comments.sort((a: any, b: any) => 
+        new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+      );
+      setComments((prev) => ({ ...prev, [postId]: sortedComments }));
+      setCommentsCount((prev) => ({ ...prev, [postId]: sortedComments.length }));
     } catch (err) {
       console.log("Error fetching comments", err);
     }
@@ -139,106 +153,43 @@ export default function ForumPage() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto p-4 space-y-6">
-      {/* Create Post */}
-      <div className="bg-white p-4 rounded-xl shadow">
-        <textarea
-          className="w-full border rounded p-2 resize-none"
-          placeholder="Share something..."
-          value={newPost}
-          onChange={(e) => setNewPost(e.target.value)}
-        />
-        <Button onClick={handleCreatePost} className="mt-2 w-full">
-          Post
-        </Button>
-      </div>
+    <main className="max-w-5xl mx-auto px-4 py-6 md:py-10 space-y-6">
+      <PageHeader
+        title="Forum Parenting"
+        subtitle="Komunitas berbagi pengalaman dan tips seputar tumbuh kembang anak"
+      />
 
-      {/* Posts */}
-      {posts.map((post) => {
-        const isLiked = likedPosts.includes(post._id);
-        const postComments = comments[post._id] || [];
+      <CreatePostCard onCreatePost={handleCreatePost} />
 
-        return (
-          <div
-            key={post._id}
-            className="bg-white p-4 rounded-xl shadow space-y-2"
-          >
-            <div className="flex justify-between">
-              <div>
-                <p className="font-semibold">
-                  {post.userId?.username || "Unknown"}
-                </p>
-                <p className="text-gray-700">{post.content}</p>
-              </div>
-              {user && user._id === post.userId?._id && (
-                <button onClick={() => handleDeletePost(post._id)}>
-                  <MoreVertical />
-                </button>
-              )}
-            </div>
+      <AnimatePresence>
+        {posts.map((post) => {
+          const isLiked = likedPosts.includes(post._id);
+          const postComments = comments[post._id] || [];
 
-            <div className="flex items-center gap-3 mt-2">
-              <button
-                onClick={() => handleLike(post._id)}
-                className="flex items-center gap-1 text-red-500"
-              >
-                <Heart fill={isLiked ? "red" : "none"} />
-                <span>{post.likes?.length || 0}</span>
-              </button>
-              <button
-                onClick={() => toggleComments(post._id)}
-                className="flex items-center gap-1"
-              >
-                <MessageSquare />
-                <span>{postComments.length}</span>
-              </button>
-            </div>
-
-            {showComments[post._id] && (
-              <div className="mt-3 space-y-2">
-                {postComments.map((c: any) => (
-                  <div
-                    key={c._id}
-                    className="flex justify-between items-center"
-                  >
-                    <p>
-                      <span className="font-semibold">
-                        {c.userId?.username || "User"}
-                      </span>{" "}
-                      {c.content}
-                    </p>
-                    {user && user._id === c.userId?._id && (
-                      <button
-                        onClick={() => handleDeleteComment(post._id, c._id)}
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    )}
-                  </div>
-                ))}
-
-                <div className="flex items-center gap-2 mt-2">
-                  <input
-                    type="text"
-                    placeholder="Add a comment..."
-                    value={newComment[post._id] || ""}
-                    onChange={(e) =>
-                      setNewComment((prev) => ({
-                        ...prev,
-                        [post._id]: e.target.value,
-                      }))
-                    }
-                    className="border p-2 rounded w-full"
-                  />
-                  <button onClick={() => handleAddComment(post._id)}>
-                    <Send size={18} />
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        );
-      })}
-    </div>
+          return (
+            <PostCard
+              key={post._id}
+              post={post}
+              user={user}
+              isLiked={isLiked}
+              showComments={showComments[post._id] || false}
+              comments={postComments}
+              commentsCount={commentsCount[post._id] || 0}
+              newComment={newComment[post._id] || ""}
+              onLike={() => handleLike(post._id)}
+              onDelete={() => handleDeletePost(post._id)}
+              onToggleComments={() => toggleComments(post._id)}
+              onCommentChange={(value) =>
+                setNewComment((prev) => ({ ...prev, [post._id]: value }))
+              }
+              onAddComment={() => handleAddComment(post._id)}
+              onDeleteComment={(commentId) =>
+                handleDeleteComment(post._id, commentId)
+              }
+            />
+          );
+        })}
+      </AnimatePresence>
+    </main>
   );
 }
