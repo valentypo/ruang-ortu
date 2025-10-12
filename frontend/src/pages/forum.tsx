@@ -4,6 +4,7 @@ import { PageHeader } from "../components/page-header";
 import api from "../../api/api";
 import { CreatePostCard } from "../components/forum/create-post-card";
 import { PostCard } from "../components/forum/post-card";
+import { toast } from "react-toastify";
 
 const backendURL = import.meta.env.VITE_BACKEND_URL;
 
@@ -66,10 +67,18 @@ export default function ForumPage() {
           "Content-Type": "multipart/form-data",
         },
       });
-
+      toast.success("Postingan berhasil dibuat!", {
+        position: "bottom-right",
+        autoClose: 2000,
+        theme: "light",
+      });
       await fetchData();
     } catch (err) {
-      console.log("Error creating post", err);
+      toast.error("Gagal membuat postingan. Coba lagi, ya!", {
+        position: "bottom-right",
+        autoClose: 2000,
+        theme: "light",
+      });
     }
   };
 
@@ -112,9 +121,18 @@ export default function ForumPage() {
       await api.delete(`${backendURL}/api/post/${postId}`, {
         withCredentials: true,
       });
+      toast.success("Postingan berhasil dihapus!", {
+        position: "bottom-right",
+        autoClose: 2000,
+        theme: "light",
+      });
       await fetchData();
     } catch (err) {
-      console.log("Error deleting post", err);
+      toast.error("Gagal menghapus postingan. Silakan coba lagi.", {
+        position: "bottom-right",
+        autoClose: 2000,
+        theme: "light",
+      });
     }
   };
 
@@ -150,9 +168,20 @@ export default function ForumPage() {
         { withCredentials: true }
       );
       setNewComment((prev) => ({ ...prev, [postId]: "" }));
+
+      toast.success("Komentar berhasil ditambahkan!", {
+        position: "bottom-right",
+        autoClose: 2000,
+        theme: "light",
+      });
+
       await fetchComments(postId);
     } catch (err) {
-      console.log("Error adding comment", err);
+      toast.error("Gagal menambahkan komentar. Coba lagi, ya!", {
+        position: "bottom-right",
+        autoClose: 2000,
+        theme: "light",
+      });
     }
   };
 
@@ -161,9 +190,18 @@ export default function ForumPage() {
       await api.delete(`${backendURL}/api/comment/${commentId}`, {
         withCredentials: true,
       });
+      toast.success("Komentar berhasil dihapus!", {
+        position: "bottom-right",
+        autoClose: 2000,
+        theme: "light",
+      });
       await fetchComments(postId);
     } catch (err) {
-      console.log("Error deleting comment", err);
+      toast.error("Gagal menghapus komentar. Silakan coba lagi.", {
+        position: "bottom-right",
+        autoClose: 2000,
+        theme: "light",
+      });
     }
   };
 

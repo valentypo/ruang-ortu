@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2, Clock } from "lucide-react";
 
 type Entry = {
   _id: string;
@@ -18,6 +18,18 @@ type EntryItemProps = {
 };
 
 export function EntryItem({ entry, index, onEdit, onDelete }: EntryItemProps) {
+  const formatDateTime = (date: Date | string) => {
+    const d = new Date(date);
+    return d.toLocaleString("id-ID", {
+      weekday: "long",
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
+
   return (
     <motion.div
       key={entry._id}
@@ -26,44 +38,51 @@ export function EntryItem({ entry, index, onEdit, onDelete }: EntryItemProps) {
       transition={{ delay: index * 0.1, duration: 0.3 }}
       className="relative group"
     >
-      {/* Horizontal Line Guide */}
-      <div className="border-b border-(--border) py-6 hover:bg-(--surface-2)/30 transition-colors duration-200 rounded-lg px-4">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex-1 space-y-2">
-            {/* Date Header */}
-            <div className="flex items-center gap-3 mb-2">
-              <div className="bg-(--brand) text-(--brand-contrast) px-3 py-1 rounded-md text-xs font-bold">
-                {new Date(entry.date).toLocaleDateString("id-ID", {
-                  day: "2-digit",
-                  month: "short",
-                  year: "numeric",
-                })}
-              </div>
-              <h3 className="text-lg font-bold text-(--text-1) font-mono">
-                {entry.age}
-              </h3>
+      <div className="border-b border-(--border) py-4 sm:py-6 px-4 sm:px-6 rounded-lg hover:bg-(--surface-2)/40 transition-colors duration-200 bg-[repeating-linear-gradient(0deg,transparent,transparent_22px,rgba(0,0,0,0.03)_23px)]">
+        {/* Date Header */}
+        <div className="flex flex-col items-center mb-4">
+          <div className="flex items-center w-full gap-2 text-(--text-2)">
+            <div className="flex-1 h-[1px] bg-(--text-3)/30" />
+            <div className="px-3 py-1 rounded-full bg-(--surface-3) text-(--text-1) font-semibold text-xs sm:text-sm shadow-sm border border-(--border) text-center whitespace-normal leading-snug">
+              <Clock size={14} className="inline-block mr-1 text-(--brand)" />
+              {formatDateTime(entry.date)}
             </div>
+            <div className="flex-1 h-[1px] bg-(--text-3)/30" />
+          </div>
+        </div>
 
-            {/* Stats in inline format */}
-            <div className="flex gap-4 text-sm">
-              <span className="text-(--text-2) font-mono">
+        {/* Entry Details */}
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4">
+          <div className="flex-1 space-y-3">
+            {/* Age */}
+            <h3 className="text-sm sm:text-lg font-semibold font-mono text-(--brand)">
+              Usia: {entry.age}
+            </h3>
+
+            {/* Height & Weight */}
+            <div className="flex flex-wrap gap-3 text-xs sm:text-sm font-mono text-(--text-2)">
+              <span>
                 <span className="text-(--text-3)">Tinggi:</span>{" "}
-                <span className="font-bold text-(--brand)">{entry.height.toString()} cm</span>
+                <span className="font-bold text-(--brand)">
+                  {entry.height.toString()} cm
+                </span>
               </span>
-              <span className="text-(--text-2) font-mono">
+              <span>
                 <span className="text-(--text-3)">Berat:</span>{" "}
-                <span className="font-bold text-(--brand)">{entry.weight.toString()} kg</span>
+                <span className="font-bold text-(--brand)">
+                  {entry.weight.toString()} kg
+                </span>
               </span>
             </div>
 
             {/* Content */}
-            <p className="text-sm text-(--text-2) bg-(--surface-3) leading-relaxed font-mono pl-2 border-l-2 border-(--brand-light)">
+            <p className="text-xs sm:text-base text-(--text-2) leading-relaxed bg-(--surface-3)/70 px-3 sm:px-4 py-2 border-l-4 border-(--brand-light) rounded-md whitespace-pre-line shadow-sm">
               {entry.content}
             </p>
           </div>
 
-          {/* Action Buttons */}
-          <div className="flex sm:flex-row flex-col gap-2 flex-shrink-0 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300">
+          {/* Buttons */}
+          <div className="flex flex-row sm:flex-col justify-end gap-2 pt-2 sm:pt-0 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300">
             <motion.button
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}

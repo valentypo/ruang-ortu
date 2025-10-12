@@ -42,7 +42,7 @@ export const SummaryCards = ({ refreshKey }: { refreshKey: number }) => {
     {
       icon: Calendar,
       label: "Usia Anak",
-      value: latestEntry?.age ? `${latestEntry.age} Bulan` : "-",
+      value: latestEntry?.age ? `${latestEntry.age}` : "-",
     },
     {
       icon: Ruler,

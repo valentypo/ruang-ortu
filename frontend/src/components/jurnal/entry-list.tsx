@@ -31,7 +31,10 @@ export function EntryList({
       {/* Spiral Binding Decoration */}
       <div className="absolute left-0 top-0 bottom-0 w-12 bg-(--surface-2) border-r-2 border-dashed border-(--border) flex flex-col justify-evenly items-center py-4">
         {[...Array(12)].map((_, i) => (
-          <div key={i} className="w-6 h-6 rounded-full border-4 border-(--border) bg-(--surface)" />
+          <div
+            key={i}
+            className="w-6 h-6 rounded-full border-4 border-(--border) bg-(--surface)"
+          />
         ))}
       </div>
 
@@ -51,9 +54,14 @@ export function EntryList({
           {/* Empty lines to fill the page */}
           {currentEntries.length < entriesPerPage && (
             <>
-              {[...Array(entriesPerPage - currentEntries.length)].map((_, i) => (
-                <div key={`empty-${i}`} className="border-b border-(--border)/30 py-6" />
-              ))}
+              {[...Array(entriesPerPage - currentEntries.length)].map(
+                (_, i) => (
+                  <div
+                    key={`empty-${i}`}
+                    className="border-b border-(--border)/80 py-6"
+                  />
+                )
+              )}
             </>
           )}
         </div>

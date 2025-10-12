@@ -17,6 +17,8 @@ import foto9 from "../assets/kluargabahagia9.png";
 import foto10 from "../assets/kluargabahagia10.png";
 import foto11 from "../assets/kluargabahagia11.png";
 import foto12 from "../assets/kluargabahagia12.png";
+import { toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 const backendURL = import.meta.env.VITE_BACKEND_URL;
 
@@ -33,21 +35,37 @@ export default function LoginPage() {
         { withCredentials: true }
       );
       await login(data.accessToken);
-      console.log("User:", data.user);
+
+      toast.success("Login berhasil! Mengalihkan...", {
+        position: "bottom-right",
+        autoClose: 2000,
+        theme: "light",
+      });
+
       navigate("/profile", { replace: true });
     } catch (error) {
       if (axios.isAxiosError(error) && error.response) {
-        alert(error.response.data.message);
+        toast.error(error.response.data.message, {
+          position: "bottom-right",
+          autoClose: 3000,
+          theme: "light",
+        });
       } else {
-        alert("Google authentication failed. Please try again.");
+        toast.error("Autentikasi Google gagal. Silakan coba lagi.", {
+          position: "bottom-right",
+          autoClose: 3000,
+          theme: "light",
+        });
       }
-      console.error("Google auth failed:", error);
     }
   };
 
   const handleGoogleError = () => {
-    console.error("Google authentication failed");
-    alert("Google authentication failed. Please try again.");
+    toast.error("Autentikasi Google gagal. Silakan coba lagi.", {
+      position: "bottom-right",
+      autoClose: 3000,
+      theme: "colored",
+    });
   };
 
   const images = [

@@ -12,6 +12,7 @@ import PostDetail from "./pages/post-detail";
 import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoutes";
 import Footer from "./components/footer";
+import { ToastContainer } from "react-toastify";
 
 export default function App() {
   return (
@@ -44,14 +45,14 @@ export default function App() {
             }
           />
           <Route
-          path="/post/:id"
-          element={
-            <ProtectedRoute>
-              <PostDetail />
-            </ProtectedRoute>
-          }
-        />
-        <Route
+            path="/post/:id"
+            element={
+              <ProtectedRoute>
+                <PostDetail />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/jurnal"
             element={
               <ProtectedRoute>
@@ -60,6 +61,7 @@ export default function App() {
             }
           />
         </Routes>
+        <ToastContainer />
       </main>
       <Footer />
     </AuthProvider>

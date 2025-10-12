@@ -123,7 +123,7 @@ PostCardProps) => {
                     }}
                     className="w-full px-3 sm:px-4 py-2 sm:py-3 text-(--text-1) hover:bg-red-50 hover:text-red-500 rounded-xl text-left font-semibold transition-colors whitespace-nowrap text-sm sm:text-base"
                   >
-                    Delete Post
+                    Hapus Post
                   </button>
                 </motion.div>
               )}
@@ -144,8 +144,8 @@ PostCardProps) => {
       )}
 
       {/* Post Content */}
-      <div className="relative z-10">
-        <p className="text-(--text-2) leading-relaxed text-sm md:text-base break-words">
+      <div className="relative z-9">
+        <p className="text-(--text-2) leading-relaxed text-sm md:text-base break-words whitespace-pre-line">
           {post.content}
         </p>
       </div>
@@ -203,7 +203,7 @@ PostCardProps) => {
           onDelete();
           setShowDeleteDialog(false);
         }}
-        title="Delete Post"
+        title="Hapus Post"
         message="Apakah kamu yakin ingin menghapus post ini?"
       />
     </motion.article>

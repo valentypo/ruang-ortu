@@ -194,7 +194,7 @@ export default function JurnalPage() {
   return (
     <main className="mx-auto max-w-5xl px-4 py-8 md:py-12 space-y-8">
       {/* Header */}
-      <PageHeader 
+      <PageHeader
         showForm={showForm}
         editingId={editingId}
         onAddNew={handleAddNew}

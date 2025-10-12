@@ -2,9 +2,17 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.tsx";
 import { ConfirmDialog } from "../components/confirm-dialog.tsx";
-import { LogOut, Mail, User, Shield, Calendar, CheckCircle } from "lucide-react";
+import {
+  LogOut,
+  Mail,
+  User,
+  Shield,
+  Calendar,
+  CheckCircle,
+} from "lucide-react";
 import { motion } from "framer-motion";
 import api from "../../api/api.ts";
+import { toast } from "react-toastify";
 
 type UserType = {
   _id: string;
@@ -62,7 +70,11 @@ export default function UserProfilePage() {
       setUser(null);
 
       setShowLogoutConfirm(false);
-      alert("You've been logged out successfully.");
+      toast.success("Logout successful! Redirecting...", {
+        position: "bottom-right",
+        autoClose: 2000,
+        theme: "light",
+      });
       navigate("/login", { replace: true });
     } catch (err: any) {
       console.error("Logout failed:", err);
@@ -128,19 +140,31 @@ export default function UserProfilePage() {
                     src={user.picture}
                     alt="Profile"
                     className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl object-cover border-2 border-(--border) shadow-sm"
+                    onError={(e) => {
+                      const target = e.target as HTMLImageElement;
+                      target.onerror = null;
+                      target.src = "";
+                    }}
                   />
                 ) : (
                   <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl bg-(--brand-light) border-2 border-(--brand) flex items-center justify-center shadow-sm">
-                    <User className="w-14 h-14 text-(--brand)" strokeWidth={1.5} />
+                    <User
+                      className="w-14 h-14 text-(--brand)"
+                      strokeWidth={1.5}
+                    />
                   </div>
                 )}
+
                 <motion.div
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
                   transition={{ delay: 0.4, type: "spring", stiffness: 300 }}
                   className="absolute -bottom-2 -right-2 w-9 h-9 bg-(--brand) rounded-full flex items-center justify-center shadow-md border-2 border-(--surface)"
                 >
-                  <Shield className="w-5 h-5 text-(--brand-contrast)" strokeWidth={2.5} />
+                  <Shield
+                    className="w-5 h-5 text-(--brand-contrast)"
+                    strokeWidth={2.5}
+                  />
                 </motion.div>
               </motion.div>
 
@@ -169,8 +193,8 @@ export default function UserProfilePage() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.35 }}
-                whileHover={{ 
-                  boxShadow: "0 4px 16px rgba(59, 130, 246, 0.1)"
+                whileHover={{
+                  boxShadow: "0 4px 16px rgba(59, 130, 246, 0.1)",
                 }}
                 className="bg-(--surface) border border-(--border) rounded-2xl p-6 transition-all duration-300"
               >
@@ -194,8 +218,8 @@ export default function UserProfilePage() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.4 }}
-                whileHover={{ 
-                  boxShadow: "0 4px 16px rgba(59, 130, 246, 0.1)"
+                whileHover={{
+                  boxShadow: "0 4px 16px rgba(59, 130, 246, 0.1)",
                 }}
                 className="bg-(--surface) border border-(--border) rounded-2xl p-6 transition-all duration-300"
               >
@@ -219,21 +243,27 @@ export default function UserProfilePage() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.45 }}
-                whileHover={{ 
-                  boxShadow: "0 4px 16px rgba(59, 130, 246, 0.1)"
+                whileHover={{
+                  boxShadow: "0 4px 16px rgba(59, 130, 246, 0.1)",
                 }}
                 className="bg-(--surface) border border-(--border) rounded-2xl p-6 transition-all duration-300"
               >
                 <div className="flex items-start gap-4">
                   <div className="w-12 h-12 rounded-xl bg-(--brand-light) flex items-center justify-center flex-shrink-0">
-                    <Calendar className="w-6 h-6 text-(--brand)" strokeWidth={2} />
+                    <Calendar
+                      className="w-6 h-6 text-(--brand)"
+                      strokeWidth={2}
+                    />
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-semibold text-(--text-3) mb-1.5 uppercase tracking-wider">
                       Member Sejak
                     </p>
                     <p className="text-lg font-semibold text-(--text-1)">
-                      {new Date().toLocaleDateString("id", { month: "long", year: "numeric" })}
+                      {new Date().toLocaleDateString("id", {
+                        month: "long",
+                        year: "numeric",
+                      })}
                     </p>
                   </div>
                 </div>
@@ -244,14 +274,17 @@ export default function UserProfilePage() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.5 }}
-                whileHover={{ 
-                  boxShadow: "0 4px 16px rgba(59, 130, 246, 0.1)"
+                whileHover={{
+                  boxShadow: "0 4px 16px rgba(59, 130, 246, 0.1)",
                 }}
                 className="bg-(--surface) border border-(--border) rounded-2xl p-6 transition-all duration-300"
               >
                 <div className="flex items-start gap-4">
                   <div className="w-12 h-12 rounded-xl bg-(--brand-light) flex items-center justify-center flex-shrink-0">
-                    <Shield className="w-6 h-6 text-(--brand)" strokeWidth={2} />
+                    <Shield
+                      className="w-6 h-6 text-(--brand)"
+                      strokeWidth={2}
+                    />
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-semibold text-(--text-3) mb-1.5 uppercase tracking-wider">
