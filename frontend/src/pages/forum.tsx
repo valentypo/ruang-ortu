@@ -180,7 +180,7 @@ export default function ForumPage() {
         {posts.map((post) => {
           const isLiked = likedPosts.includes(post._id);
           const postComments = comments[post._id] || [];
-          console.log(isLiked);
+          // console.log(isLiked);
 
           return (
             <PostCard

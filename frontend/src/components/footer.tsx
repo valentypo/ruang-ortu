@@ -1,4 +1,5 @@
-import { Heart, Mail, Instagram, Facebook, Youtube } from "lucide-react";
+import { Mail, Instagram, Facebook, Youtube } from "lucide-react";
+import Logo from "../assets/logo-ruangortu.png";
 
 export default function Footer() {
   return (
@@ -8,8 +9,18 @@ export default function Footer() {
           {/* Brand */}
           <div className="space-y-4 md:col-span-2">
             <div className="flex items-center gap-2">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-(--brand)/15">
-                <Heart className="h-5 w-5 text-(--brand)" fill="currentColor" />
+              <div className="relative flex items-center justify-center">
+                <img
+                  src={Logo}
+                  alt="RuangOrtu Logo"
+                  className="w-12 h-12 object-contain transition-transform duration-300 hover:scale-105"
+                  draggable="false"
+                  onError={(e) => {
+                    e.currentTarget.style.display = "none";
+                    e.currentTarget.parentElement!.innerHTML =
+                      '<span class="text-white font-bold text-2xl">R</span>';
+                  }}
+                />
               </div>
               <span className="text-xl font-bold text-(--text-1)">RuangOrtu</span>
             </div>

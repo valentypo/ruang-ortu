@@ -164,6 +164,7 @@ export default function Header() {
               src={Logo}
               alt="RuangOrtu Logo"
               className="w-14 h-14 object-contain transition-transform duration-300 group-hover:scale-105"
+              draggable="false"
               onError={(e) => {
                 e.currentTarget.style.display = "none";
                 e.currentTarget.parentElement!.innerHTML =

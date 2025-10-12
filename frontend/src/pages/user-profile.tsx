@@ -104,9 +104,8 @@ export default function UserProfilePage() {
           className="mb-12"
         >
           <h1 className="text-3xl sm:text-4xl font-bold text-(--text-1) mb-2">
-            Account Profile
+            Akun Saya
           </h1>
-          <p className="text-base text-(--text-3)">Manage your account information and settings</p>
         </motion.div>
 
         {user && (
@@ -231,10 +230,10 @@ export default function UserProfilePage() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-semibold text-(--text-3) mb-1.5 uppercase tracking-wider">
-                      Member Since
+                      Member Sejak
                     </p>
                     <p className="text-lg font-semibold text-(--text-1)">
-                      {new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" })}
+                      {new Date().toLocaleDateString("id", { month: "long", year: "numeric" })}
                     </p>
                   </div>
                 </div>
@@ -256,7 +255,7 @@ export default function UserProfilePage() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-semibold text-(--text-3) mb-1.5 uppercase tracking-wider">
-                      Account Status
+                      Status Akun
                     </p>
                     <p className="text-lg font-semibold text-(--brand)">
                       Verified

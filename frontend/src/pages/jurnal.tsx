@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Button } from "../components/ui/button";
-import { BookOpen, Plus } from "lucide-react";
+import { BookOpen } from "lucide-react";
 import { SummaryCards } from "../components/jurnal/summary-cards";
 import { JurnalForm } from "../components/jurnal/jurnal-form";
-import { EntriesList } from "../components/jurnal/entries-list";
 import { ConfirmDialog } from "../components/confirm-dialog";
+import { SmartPagination } from "../components/smart-pagination";
+import { PageHeader } from "../components/jurnal/page-header";
+import { EmptyState } from "../components/jurnal/empty-state";
+import { EntryList } from "../components/jurnal/entry-list";
 import api from "../../api/api";
 
 const backendURL = import.meta.env.VITE_BACKEND_URL;
@@ -41,6 +43,9 @@ export default function JurnalPage() {
   });
   const [allEntries, setAllEntries] = useState<Entry[]>([]);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const entriesPerPage = 5;
 
   const getAllEntries = async () => {
     try {
@@ -68,6 +73,7 @@ export default function JurnalPage() {
   };
 
   useEffect(() => {
+    window.scrollTo(0, 0);
     getAllEntries();
   }, []);
 
@@ -142,6 +148,7 @@ export default function JurnalPage() {
       });
       setEditingId(id);
       setShowForm(true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
@@ -178,53 +185,38 @@ export default function JurnalPage() {
     }
   };
 
+  // Pagination logic
+  const totalPages = Math.ceil(allEntries.length / entriesPerPage);
+  const indexOfLastEntry = currentPage * entriesPerPage;
+  const indexOfFirstEntry = indexOfLastEntry - entriesPerPage;
+  const currentEntries = allEntries.slice(indexOfFirstEntry, indexOfLastEntry);
+
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8 md:py-12 space-y-8 relative">
+    <main className="mx-auto max-w-5xl px-4 py-8 md:py-12 space-y-8">
       {/* Header */}
+      <PageHeader 
+        showForm={showForm}
+        editingId={editingId}
+        onAddNew={handleAddNew}
+      />
+
+      {/* Summary Cards */}
       <motion.div
-        initial={{ opacity: 0, y: 8 }}
+        initial={{ opacity: 0, y: -15 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: "easeOut" }}
-        className="rounded-xl bg-gradient-to-r from-(--brand)/10 to-(--brand)/5 p-6 border border-(--border)"
+        transition={{ delay: 0.1, duration: 0.4 }}
       >
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="flex items-center gap-2 text-2xl font-semibold text-(--foreground)">
-              <BookOpen className="text-(--brand)" size={22} />
-              Jurnal Tumbuh Kembang
-            </h1>
-            <p className="mt-1 text-sm text-(--muted)">
-              Catat perkembangan anak dan pantau milestone penting
-            </p>
-          </div>
-          <Button
-            onClick={handleAddNew}
-            className="gap-2 bg-(--brand) text-(--brand-contrast) hover:opacity-90 shadow-md"
-          >
-            <Plus className="w-4 h-4" />
-            <span className="hidden sm:inline">
-              {showForm && editingId === null ? "Tutup Form" : "Tambah Catatan"}
-            </span>
-          </Button>
-        </div>
+        <SummaryCards refreshKey={refreshKey} />
       </motion.div>
 
-      <SummaryCards refreshKey={refreshKey} />
-
+      {/* Form */}
       <AnimatePresence>
         {showForm && (
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{
-              opacity: 1,
-              y: 0,
-              transition: { type: "spring", damping: 20, stiffness: 300 },
-            }}
-            exit={{
-              opacity: 0,
-              y: -20,
-              transition: { duration: 0.2 },
-            }}
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.3 }}
           >
             <JurnalForm
               formData={formData}
@@ -242,12 +234,42 @@ export default function JurnalPage() {
         )}
       </AnimatePresence>
 
-      <EntriesList
-        milestones={allEntries}
-        onEdit={handleEdit}
-        onDelete={(id) => setDeleteModal({ open: true, id })}
-      />
+      {/* Notebook-Style Entries Section */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.2, duration: 0.4 }}
+        className="space-y-6"
+      >
+        <h2 className="text-xl sm:text-2xl font-bold text-(--text-1) flex items-center gap-2">
+          <BookOpen className="w-6 h-6 text-(--brand)" />
+          Riwayat Perkembangan
+        </h2>
 
+        {allEntries.length === 0 ? (
+          <EmptyState />
+        ) : (
+          <>
+            <EntryList
+              currentEntries={currentEntries}
+              currentPage={currentPage}
+              totalPages={totalPages}
+              entriesPerPage={entriesPerPage}
+              onEdit={handleEdit}
+              onDelete={(id) => setDeleteModal({ open: true, id })}
+            />
+
+            {/* Pagination */}
+            <SmartPagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={setCurrentPage}
+            />
+          </>
+        )}
+      </motion.div>
+
+      {/* Delete Confirmation */}
       <ConfirmDialog
         open={deleteModal.open}
         title="Hapus Catatan?"
